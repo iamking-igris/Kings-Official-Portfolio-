@@ -133,7 +133,16 @@ const assert = require("node:assert/strict");
     await btn("Save sticker").click();
     const sticker = await save;
     const file = await sticker.path();
-    assert.ok(require("fs").readFileSync(file, "utf8").includes("#ffc527"));
+    const svg = require("fs").readFileSync(file, "utf8");
+    assert.ok(svg.includes("#ffc527"));
+    // A downloaded sticker must keep all of its shading without the page.
+    const paints = [...svg.matchAll(/url\(#([^)]+)\)/g)];
+    assert.ok(paints.length > 0);
+    for (const [, id] of paints) assert.ok(svg.includes('id="' + id + '"'));
+    const ids = await p
+      .locator(".puppet defs [id]")
+      .evaluateAll((nodes) => nodes.map((n) => n.id));
+    assert.equal(new Set(ids).size, ids.length);
     await btn("Start game").click();
     // Deal a predictable deck and solve it using the same controls as a visitor.
     await p.evaluate(() => {
@@ -158,9 +167,22 @@ const assert = require("node:assert/strict");
     );
     await btn("Switch to day").click();
     await btn("Move the crown").click();
+    const king = p.locator(".hero-king .king");
+    const animations = () =>
+      king.evaluate((el) =>
+        el.getAnimations({ subtree: true }).map((a) => a.animationName),
+      );
+    assert.deepEqual(await animations(), []);
+    assert.equal(await king.locator(".arm").count(), 1);
     await p.locator(".hero-king .king").click();
     await p.locator(".hero-king .bubble").waitFor();
+    assert.equal(await king.locator(".arm").count(), 2);
+    await p.emulateMedia({ reducedMotion: "no-preference" });
     await btn("Do a little dance").click();
+    const dancing = await animations();
+    assert.ok(dancing.includes("groove") && dancing.includes("leap-shadow"));
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    assert.deepEqual(await animations(), []);
     await btn("Try on glasses").click();
     await p.keyboard.press("Escape");
     await go("/about", 375);

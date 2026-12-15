@@ -627,7 +627,7 @@ body:has(dialog[open]) {
   position: absolute;
   left: -1%;
   bottom: -6%;
-  filter: drop-shadow(3px 5px 0 #121320);
+  filter: drop-shadow(1px 4px 2px #18102c35);
 }
 .king {
   position: relative;
@@ -642,8 +642,15 @@ body:has(dialog[open]) {
   width: 100%;
   overflow: visible;
 }
+.king .expression {
+  transition: translate 0.15s ease-out;
+}
+.king .pupil {
+  translate: var(--focus-x, 0px) 0;
+  transition: translate 0.1s ease-out;
+}
 .puppet .arm {
-  transform-origin: 70px 171px;
+  transform-origin: 34px 161px;
   animation: wave 4s ease-in-out infinite;
 }
 .blink {
@@ -652,11 +659,69 @@ body:has(dialog[open]) {
 }
 .cheer .arm,
 .king:hover .arm {
-  animation: wave 0.7s infinite;
+  animation: high-five 0.56s ease-in-out infinite;
 }
-.cheer .secondArm {
-  transform-origin: 146px 160px;
-  transform: rotate(-133deg);
+.cheer .wink {
+  animation:
+    wink 0.62s ease-out,
+    blink 5s 0.62s infinite;
+}
+.cheer .eyelid {
+  animation: eyelid 0.62s ease-out;
+}
+.gold-glint {
+  transform-origin: 40px 45px;
+  animation: glint 5.5s ease-in-out infinite;
+}
+.cheer .gold-glint,
+.crown:hover .gold-glint {
+  animation-duration: 1.65s;
+}
+@keyframes high-five {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes wink {
+  0%,
+  85%,
+  100% {
+    transform: scaleY(1);
+  }
+  24%,
+  61% {
+    transform: scaleY(0);
+  }
+}
+@keyframes eyelid {
+  0%,
+  16%,
+  73%,
+  100% {
+    opacity: 0;
+  }
+  24%,
+  61% {
+    opacity: 1;
+  }
+}
+@keyframes glint {
+  0%,
+  68%,
+  90%,
+  100% {
+    transform: scale(0) rotate(-35deg);
+  }
+  77% {
+    transform: scale(1.25) rotate(0);
+  }
+  89% {
+    transform: scale(0) rotate(35deg);
+  }
 }
 .bubble {
   position: absolute;
@@ -686,18 +751,17 @@ body:has(dialog[open]) {
 }
 @keyframes wave {
   0%,
-  30%,
-  60%,
+  40%,
   100% {
     transform: rotate(0);
   }
-  10%,
-  45% {
-    transform: rotate(22deg);
+  8%,
+  24% {
+    transform: rotate(-12deg);
   }
-  20%,
-  52% {
-    transform: rotate(-7deg);
+  16%,
+  32% {
+    transform: rotate(11deg);
   }
 }
 @keyframes bob {
@@ -997,11 +1061,11 @@ body:has(dialog[open]) {
 .hero-king {
   animation: arrive 0.9s cubic-bezier(0.2, 0.85, 0.25, 1.18) both;
 }
-.hero-king .king > .puppet {
+.hero-king .king .figure {
   animation: breathe 4.5s ease-in-out infinite;
   transform-origin: 50% 95%;
 }
-.king.dancing .puppet {
+.king.dancing .figure {
   animation: groove 0.45s ease-in-out 4;
   transform-origin: 50% 95%;
 }
@@ -1009,8 +1073,15 @@ body:has(dialog[open]) {
   transform-origin: 110px 201px;
   animation: kick 0.45s ease-in-out 4;
 }
-.king.sleeping .arm {
-  animation: none;
+.king.dancing .ground {
+  transform-origin: 110px 248px;
+  animation: leap-shadow 0.45s ease-in-out 4;
+}
+@keyframes leap-shadow {
+  50% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
 }
 .king.sleeping .head {
   transform: rotate(-11deg) translateY(5px);
@@ -1070,7 +1141,7 @@ body:has(dialog[open]) {
 }
 @keyframes breathe {
   50% {
-    transform: translateY(-1%) rotate(2deg);
+    transform: scaleY(1.014) rotate(1deg);
   }
 }
 @keyframes groove {
