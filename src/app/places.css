@@ -1,0 +1,477 @@
+.bio,
+.mail,
+.lost,
+.play-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6%;
+  align-items: center;
+  padding-block: 86px;
+}
+.bio .page-head,
+.mail .page-head {
+  padding: 0;
+}
+.bio figure {
+  position: relative;
+  max-width: 398px;
+  justify-self: center;
+  padding: 15px;
+  background: #fffefa;
+  color: #191820;
+  border: var(--edge);
+  transform: rotate(4deg);
+  box-shadow: var(--shadow);
+}
+.bio .sun {
+  bottom: 11%;
+  right: -5%;
+}
+.bio figcaption {
+  text-align: center;
+  margin: 20px auto 8px;
+}
+.bio + .story {
+  margin-top: 30px;
+}
+.socials,
+.keys,
+.swatches,
+.options,
+.memory,
+.stickers,
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.socials {
+  margin-top: 32px;
+}
+.socials a:first-child {
+  margin-right: 32%;
+}
+.postcard,
+.play-card,
+.passport,
+.room {
+  border: var(--edge);
+  box-shadow: var(--shadow);
+  border-radius: 25px;
+}
+.postcard {
+  position: relative;
+  background: var(--panel);
+  padding: clamp(23px, 4vw, 55px);
+  transform: rotate(1.5deg);
+}
+.postcard:after {
+  content: "MA";
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  transform: rotate(10deg);
+  font: 700 25px var(--hand);
+  background: var(--yellow);
+  color: #191820;
+  outline: 2px dashed #191820;
+  border: 5px solid #ffcf36;
+  padding: 2px;
+}
+.postcard label {
+  font-size: 16px;
+  font-weight: 700;
+  display: block;
+}
+.postcard input:not([type="checkbox"]),
+.postcard textarea {
+  width: 100%;
+  display: block;
+  border-bottom: 1px solid var(--muted);
+  border-radius: 0;
+  background: none;
+  font:
+    500 18px "DM Sans Variable",
+    sans-serif;
+  color: var(--ink);
+  padding: 9px 0;
+  resize: vertical;
+}
+.postcard button[type="submit"] {
+  background: var(--blue);
+  border-radius: 50px;
+  font:
+    700 16px "DM Sans Variable",
+    sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  color: white;
+}
+.postcard [role="alert"] {
+  color: var(--accent);
+  margin: 14px auto;
+}
+.sent .king {
+  max-width: 132px;
+  margin: 0 auto 24px;
+}
+.guest fieldset {
+  display: grid;
+  gap: 21px;
+}
+.stickers {
+  gap: 4px;
+}
+.stickers button {
+  border: 2px solid transparent;
+  border-radius: 14px;
+  font-size: 25px;
+  width: clamp(38px, 11vw, 43px);
+  height: 45px;
+}
+.stickers button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: #ffda5750;
+}
+.guest .consent {
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  accent-color: var(--blue);
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.wall blockquote {
+  font: 700 26px var(--hand);
+  overflow-wrap: anywhere;
+}
+.wall figure {
+  background: #ffdf83;
+  color: #17171e;
+  border: var(--edge);
+  box-shadow: var(--shadow);
+  transform: rotate(-2deg);
+  overflow-wrap: anywhere;
+}
+.wall figure:nth-child(even) {
+  background: #c6e5ff;
+  transform: rotate(2deg);
+}
+.lost > .king {
+  width: min(260px, 80%);
+  justify-self: center;
+}
+.play-grid {
+  align-items: stretch;
+  padding: 0;
+  gap: 32px;
+}
+.play-card,
+.passport {
+  padding: clamp(24px, 4vw, 48px);
+  color: #191820;
+  background: #b9ddff;
+}
+.play-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.play-card h2,
+.passport h2 {
+  font-size: clamp(36px, 4vw, 54px);
+}
+.play-card .btn {
+  margin-top: auto;
+}
+.memory {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  gap: 10px;
+  margin: auto;
+}
+.memory button,
+.key,
+.pin {
+  background: var(--panel);
+  color: var(--ink);
+  border: var(--edge);
+  box-shadow: 2px 3px #191820;
+  transition: transform 0.25s;
+}
+.memory button {
+  background: #fff9ed;
+  color: #191820;
+  font: 800 clamp(22px, 3vw, 38px) var(--display);
+  border-radius: 15px;
+  aspect-ratio: 0.9;
+  display: grid;
+  place-items: center;
+}
+.memory button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.memory button.revealed {
+  background: #ffda49;
+  transform: rotate(5deg);
+}
+.booth {
+  background: #ffd4bd;
+}
+.booth .puppet {
+  width: 180px;
+}
+.swatches button {
+  border: var(--edge);
+  color: white;
+  border-radius: 100%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.swatches button[aria-pressed="true"] {
+  outline: 2px solid #191820;
+  outline-offset: 3px;
+}
+.passport {
+  margin-top: 50px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.passport h2,
+.passport h3 {
+  margin: 11px 0 18px;
+}
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  margin: 36px 0;
+}
+.stamps a {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  text-align: center;
+  border: 2px dashed currentColor;
+  border-radius: 40%;
+  padding: 18px 4px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.stamps .earned,
+.stamps a:hover {
+  background: #bdf6ce;
+  color: #191820;
+  border-style: solid;
+  transform: rotate(-4deg);
+}
+.badges {
+  margin-bottom: 20px;
+  gap: 9px;
+}
+.badges span {
+  background: var(--paper);
+  border: 1px solid var(--muted);
+  padding: 5px 12px;
+  border-radius: 18px;
+  font-size: 14px;
+}
+.perspective {
+  perspective: 1100px;
+  max-width: 1000px;
+  margin: auto;
+}
+.room {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.23s;
+}
+.room > svg {
+  border-radius: 22px;
+  width: 100%;
+}
+.pin {
+  position: absolute;
+  transform: translate3d(-50%, -50%, 44px);
+  width: clamp(27px, 4.3vw, 42px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(14px, 2vw, 19px);
+  background: #ffdb42;
+  color: #171820;
+}
+.pin:hover,
+.pin:focus-visible {
+  background: #fff;
+  transform: translate3d(-50%, -55%, 44px) scale(1.18);
+}
+.key {
+  padding: 10px 18px;
+  border-radius: 25px;
+  font-weight: 650;
+}
+.key:hover {
+  transform: translateY(-3px);
+  color: var(--accent);
+}
+.room-king {
+  position: absolute;
+  bottom: 4%;
+  left: 45%;
+  width: 21%;
+  transform: translateZ(35px);
+}
+.hint {
+  text-align: center;
+  margin: 32px 0 22px;
+}
+.keys {
+  max-width: 760px;
+  justify-content: center;
+  margin: auto;
+}
+.clouds {
+  animation: drift 9s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: translateX(26px);
+  }
+}
+@media (max-width: 1000px) {
+  .stamps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .play-grid {
+    gap: 20px;
+  }
+  .swatches {
+    gap: 9px;
+  }
+}
+@media (max-width: 800px) {
+  .bio,
+  .mail,
+  .lost,
+  .play-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 42px;
+    padding-block: 52px;
+  }
+  .play-grid {
+    padding-top: 0;
+  }
+  .play-card {
+    max-width: 500px;
+    width: 100%;
+    margin: auto;
+  }
+  .mail h1,
+  .bio h1 {
+    font-size: clamp(54px, 13.5vw, 88px);
+  }
+  .bio figure {
+    width: 84%;
+  }
+  .lost > .king {
+    width: 140px;
+  }
+  .lost .page-head {
+    padding-block: 0;
+  }
+  .memory {
+    max-width: 365px;
+  }
+  .postcard {
+    transform: none;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .key {
+    font-size: 15px;
+    text-align: center;
+    padding: 10px 2px;
+  }
+  .room-king {
+    transform: none;
+  }
+  .hint {
+    font-size: 23px;
+  }
+  .pin {
+    box-shadow: 1px 1px #191820;
+  }
+  .socials a:first-child {
+    margin: 0;
+  }
+}
+@media (max-width: 550px) {
+  .stamps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stamps a {
+    font-size: 14px;
+  }
+  .stamps,
+  .memory {
+    gap: 8px;
+  }
+  .swatches button {
+    width: 36px;
+    height: 36px;
+  }
+  .guest fieldset {
+    min-width: 0;
+  }
+  .guest {
+    padding-inline: 16px;
+  }
+  .guest:after {
+    font-size: 19px;
+  }
+  .passport {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 560px) {
+  .pin,
+  .pin:hover,
+  .pin:focus-visible {
+    transform: translate(-50%, -50%);
+  }
+}
+@media (max-width: 380px) {
+  .booth .swatches button {
+    width: 32px;
+    height: 32px;
+  }
+  .memory {
+    gap: 6px;
+  }
+  .play-card {
+    padding: 18px;
+  }
+  .socials a:first-child {
+    font-size: 15px;
+  }
+  .swatches {
+    gap: 8px;
+  }
+}

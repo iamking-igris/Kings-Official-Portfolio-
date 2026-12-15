@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { submitContact, type ContactInput } from "@/lib/contact";
+import { Send } from "lucide-react";
+import { King } from "./King";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -13,9 +15,21 @@ const fields: Array<{
   type?: string;
   autoComplete?: string;
 }> = [
-  { name: "name", label: "Name", as: "input", type: "text", autoComplete: "name" },
-  { name: "email", label: "Email", as: "input", type: "email", autoComplete: "email" },
-  { name: "message", label: "Project / message", as: "textarea" },
+  {
+    name: "name",
+    label: "Name",
+    as: "input",
+    type: "text",
+    autoComplete: "name",
+  },
+  {
+    name: "email",
+    label: "Email",
+    as: "input",
+    type: "email",
+    autoComplete: "email",
+  },
+  { name: "message", label: "Your note", as: "textarea" },
 ];
 
 export function ContactForm({ invert = false }: { invert?: boolean }) {
@@ -24,12 +38,15 @@ export function ContactForm({ invert = false }: { invert?: boolean }) {
     email: "",
     message: "",
   });
-  const [errors, setErrors] = useState<Partial<Record<keyof ContactInput, string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof ContactInput, string>>
+  >({});
   const [status, setStatus] = useState<Status>("idle");
   const [formError, setFormError] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "submitting") return;
     setFormError(null);
 
     const next: Partial<Record<keyof ContactInput, string>> = {};
@@ -66,10 +83,12 @@ export function ContactForm({ invert = false }: { invert?: boolean }) {
         role="status"
         aria-live="polite"
       >
-        <p className="kicker">Sent</p>
-        <p className="headline mt-4">I&apos;ll read it.</p>
+        <div className="sent">
+          <King celebrate />
+        </div>
+        <p className="headline mt-4">Your note is on its way!</p>
         <p className="mt-4 max-w-[42rem] text-body opacity-70">
-          Thanks for writing. I respond to real projects and clear questions.
+          Thanks for stopping by. I’ll get back to you as soon as I can.
         </p>
         <button
           type="button"
@@ -83,14 +102,16 @@ export function ContactForm({ invert = false }: { invert?: boolean }) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-8">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       {fields.map((field) => {
         const error = errors[field.name];
         const id = `contact-${field.name}`;
         const errorId = `${id}-error`;
         const className = cn(
           "w-full rounded-none border-0 border-b bg-transparent px-0 py-3 text-body outline-none transition-[border-color] duration-150",
-          invert ? "border-[var(--color-invert-line)]" : "border-[var(--color-line)]",
+          invert
+            ? "border-[var(--color-invert-line)]"
+            : "border-[var(--color-line)]",
           "focus:border-current",
         );
 
@@ -103,7 +124,7 @@ export function ContactForm({ invert = false }: { invert?: boolean }) {
               <textarea
                 id={id}
                 name={field.name}
-                rows={5}
+                rows={4}
                 value={values[field.name]}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? errorId : undefined}
@@ -152,7 +173,8 @@ export function ContactForm({ invert = false }: { invert?: boolean }) {
             : "bg-[var(--color-ink)] text-[var(--color-paper)]",
         )}
       >
-        {status === "submitting" ? "Sending…" : "Send message →"}
+        {status === "submitting" ? "Sending…" : "Send postcard"}{" "}
+        <Send size={17} className="ml-2" />
       </button>
     </form>
   );

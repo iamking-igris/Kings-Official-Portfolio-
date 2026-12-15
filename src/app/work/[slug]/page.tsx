@@ -1,200 +1,104 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SiteFooter } from "@/components/SiteFooter";
-import {
-  getNextProject,
-  getProjectBySlug,
-  projects,
-} from "@/data/projects";
-
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { projects } from "@/data/projects";
+import { Exhibit } from "@/components/Exhibit";
+import { Stamp } from "@/components/Stamp";
 type Props = { params: Promise<{ slug: string }> };
-
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export const generateStaticParams = () =>
+  projects.map((p) => ({ slug: p.slug }));
+export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
-  if (!project) return { title: "Not found" };
-  return {
-    title: project.title,
-    description: project.summary,
-  };
+  const p = projects.find((item) => item.slug === slug);
+  if (!p) return {};
+  return { title: p.title, description: p.summary };
 }
-
-function Block({
-  kicker,
-  children,
-}: {
-  kicker: string;
-  children: React.ReactNode;
-}) {
+export default async function Case({ params }: Props) {
+  const { slug } = await params;
+  const index = projects.findIndex((item) => item.slug === slug);
+  if (index < 0) notFound();
+  const p = projects[index],
+    next = projects[(index + 1) % projects.length];
   return (
-    <div className="grid gap-6 border-t border-[var(--color-line)] py-12 md:grid-cols-12 md:py-16">
-      <p className="kicker md:col-span-3">{kicker}</p>
-      <div className="max-w-[42rem] space-y-4 text-body text-[var(--color-muted)] md:col-span-8 md:col-start-5">
-        {children}
+    <main className="wrap space" id="main">
+      <div className="back">
+        <Link className="under" href="/work">
+          <ArrowLeft size={18} /> All work
+        </Link>
       </div>
-    </div>
-  );
-}
-
-export default async function ProjectPage({ params }: Props) {
-  const { slug } = await params;
-  const project = getProjectBySlug(slug);
-  if (!project) notFound();
-  const next = getNextProject(slug);
-
-  return (
-    <>
-      <main id="main">
-        <article>
-          <header className="page-wrap pb-12 pt-10 md:pb-16 md:pt-16">
-            <p className="kicker">
-              {project.number}
-              <span className="mx-3 text-[var(--color-subtle)]">/</span>
-              Selected work
-            </p>
-            <h1 className="headline mt-6">{project.title}</h1>
-            <p className="mt-4 max-w-[42rem] text-body text-[var(--color-muted)]">
-              {project.summary}
-            </p>
-            <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-[var(--color-line)] pt-8 md:grid-cols-4">
-              {[
-                ["Category", project.category],
-                ["Year", project.year],
-                ["Role", project.role],
-                ["Status", project.status],
-              ].map(([label, value]) => (
-                <div key={label as string}>
-                  <dt className="kicker">{label}</dt>
-                  <dd className="mt-3 text-sm md:text-base">{value}</dd>
-                </div>
+      <section className="case">
+        <div>
+          <p className="hand">{p.status}</p>
+          <h1>{p.title}</h1>
+          <p className="lead">{p.summary}</p>
+          <p className="role">{p.role}</p>
+          <div className="actions">
+            {p.live && (
+              <a
+                className="btn blue"
+                target="_blank"
+                rel="noreferrer"
+                href={p.live}
+              >
+                Visit site <ArrowUpRight />
+              </a>
+            )}
+            {p.source && (
+              <a
+                className="btn paper"
+                target="_blank"
+                rel="noreferrer"
+                href={p.source}
+              >
+                {p.slug === "dameen" ? "View PR #25" : "View code"}{" "}
+                <ArrowUpRight />
+              </a>
+            )}
+          </div>
+        </div>
+        <div>
+          <Exhibit project={p} />
+          <small>Interactive sketch · {p.category}</small>
+        </div>
+      </section>
+      <section className="story">
+        <h2>{p.question}</h2>
+        {[
+          ["My part", p.decision],
+          ["A tricky detail", p.challenge],
+          ["Where it landed", p.result],
+          ["Next up", p.next],
+        ].map(
+          ([label, copy]) =>
+            copy && (
+              <div key={label}>
+                <h3>{label}</h3>
+                <p>{copy}</p>
+              </div>
+            ),
+        )}
+        {p.notes && (
+          <div>
+            <h3>Build journal</h3>
+            <ol>
+              {p.notes.map((note) => (
+                <li key={note}>{note}</li>
               ))}
-            </dl>
-          </header>
-
-          <div className="page-wrap">
-            <div className="img-frame relative aspect-[16/10]">
-              <Image
-                src={project.image}
-                alt={project.imageAlt}
-                fill
-                className="project-visual"
-                sizes="100vw"
-                priority
-              />
-            </div>
+            </ol>
           </div>
-
-          <div className="page-wrap mt-8 md:mt-12">
-            <Block kicker="The idea">
-              <p>{project.idea}</p>
-            </Block>
-            <Block kicker="The problem">
-              <p>{project.problem}</p>
-            </Block>
-            <Block kicker="The approach">
-              <p>{project.approach}</p>
-            </Block>
-            <Block kicker="My role">
-              <p>{project.contribution}</p>
-            </Block>
-            <Block kicker="The build">
-              <p>{project.build}</p>
-              <ul className="flex flex-wrap gap-2 pt-4">
-                {project.technologies.map((tech) => (
-                  <li
-                    key={tech}
-                    className="border border-[var(--color-line)] px-3 py-1 text-sm text-[var(--color-ink)]"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            </Block>
-            {project.engineering ? (
-              <Block kicker="Engineering">
-                <p>{project.engineering}</p>
-              </Block>
-            ) : null}
-            {project.product ? (
-              <Block kicker="Product">
-                <p>{project.product}</p>
-              </Block>
-            ) : null}
-            <Block kicker="Details">
-              <p>{project.details}</p>
-            </Block>
-            <Block kicker="Status">
-              <p>{project.status}.</p>
-            </Block>
-            <Block kicker="Links">
-              {project.liveUrl || project.githubUrl ? (
-                <ul className="space-y-3 text-[var(--color-ink)]">
-                  {project.liveUrl ? (
-                    <li>
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="cta-link"
-                      >
-                        {project.status === "IN DEVELOPMENT"
-                          ? "View project"
-                          : "Visit live site"} <span className="arrow">→</span>
-                      </a>
-                    </li>
-                  ) : null}
-                  {project.githubUrl ? (
-                    <li>
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="cta-link"
-                      >
-                        GitHub <span className="arrow">→</span>
-                      </a>
-                    </li>
-                  ) : null}
-                </ul>
-              ) : (
-                <p>
-                  {project.status === "IN DEVELOPMENT"
-                    ? "This project is still actively being developed and is not yet presented as a launched production product."
-                    : "Public links will appear here when the work is available to share."}
-                </p>
-              )}
-            </Block>
-          </div>
-        </article>
-
-        <section className="border-t border-[var(--color-line)]">
-          <Link
-            href={`/work/${next.slug}`}
-            className="group page-wrap section-y flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
-          >
-            <div>
-              <p className="kicker">Next project</p>
-              <p className="headline mt-4">{next.title}</p>
-              <p className="mt-3 text-sm text-[var(--color-muted)]">
-                {next.number} · {next.category}
-              </p>
-            </div>
-            <span className="cta-link">
-              Continue
-              <span className="arrow" aria-hidden="true">
-                →
-              </span>
-            </span>
-          </Link>
-        </section>
-      </main>
-      <SiteFooter />
-    </>
+        )}
+        <div>
+          <h3>Tools</h3>
+          <p>{p.stack.join("  ·  ")}</p>
+        </div>
+      </section>
+      <div className="line case-end">
+        <Stamp slug={slug} />
+        <Link className="under" href={"/work/" + next.slug}>
+          Next · {next.title}
+          <ArrowRight />
+        </Link>
+      </div>
+    </main>
   );
 }
