@@ -1,64 +1,47 @@
 export const site = {
   name: "Michael Anyanwu",
-  shortName: "KING",
-  title: "Michael Anyanwu — Software Engineer, Product Builder, Founder",
+  title: "Michael Anyanwu • Software developer in Lagos",
   description:
-    "Michael Anyanwu is a software engineer, product builder, and founder based in Lagos. He builds software, products, and systems — through IGRIS Tech and client work.",
+    "Most people call me King. Explore my work on Fanecto, Richmirabel and Dameen, play with my experiments, or drop me a note.",
   url: "https://michaelanyanwu.name.ng",
   location: "Lagos, Nigeria",
-  year: "2026",
-  roles: ["Software Engineer", "Product Builder", "Founder"] as const,
   email: "michaelkm555@gmail.com",
-  availability: "Open to selected work",
   keywords: [
     "Michael Anyanwu",
-    "KING",
-    "software engineer",
-    "product builder",
-    "founder",
-    "IGRIS Tech",
+    "King",
     "Lagos",
-    "web development",
-    "AI",
+    "software developer",
+    "full stack",
+    "Fanecto",
+    "Richmirabel",
   ],
-} as const;
-
+};
 export const navItems = [
-  { label: "Home", href: "/", index: "01" },
-  { label: "Work", href: "/work", index: "02" },
-  { label: "About", href: "/about", index: "03" },
-  { label: "Contact", href: "/contact", index: "04" },
-] as const;
-
+  { label: "Home", href: "/" },
+  { label: "Work", href: "/work" },
+  { label: "About", href: "/about" },
+  { label: "Playground", href: "/playground" },
+  { label: "My room", href: "/room" },
+  { label: "Guestbook", href: "/guestbook" },
+  { label: "Contact", href: "/contact" },
+];
 export const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Michael Anyanwu",
-  alternateName: "KING",
-  jobTitle: "Software Engineer / Product Builder / Founder",
+  name: site.name,
+  alternateName: "King",
+  jobTitle: "Software developer",
   url: site.url,
-  email: `mailto:${site.email}`,
-  image: `${site.url}/michael.jpg`,
+  image: site.url + "/michael.jpg",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Lagos",
     addressCountry: "NG",
-  },
-  worksFor: {
-    "@type": "Organization",
-    name: "IGRIS Tech",
   },
   sameAs: [
     "https://github.com/iamking-igris",
     "https://www.linkedin.com/in/michaelanyanwu.dev",
     "https://www.instagram.com/michaelanyanwu.dev",
     "https://x.com/michaelanyanwu_",
-  ],
-  knowsAbout: [
-    "Software engineering",
-    "Product development",
-    "AI systems",
-    "Automation",
-    "Web applications",
   ],
 };

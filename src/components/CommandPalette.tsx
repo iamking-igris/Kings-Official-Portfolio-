@@ -1,165 +1,139 @@
 "use client";
-
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import { navItems } from "@/data/site";
-import { socials } from "@/data/socials";
-import { cn } from "@/lib/utils";
-
-type Item = {
-  id: string;
-  label: string;
-  hint?: string;
-  action: () => void;
-};
+import { projects } from "@/data/projects";
+import { useWorld } from "./World";
 
 export function CommandPalette() {
+  const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const { toggleNight } = useWorld();
   const [query, setQuery] = useState("");
-  const [index, setIndex] = useState(0);
-
-  const items: Item[] = useMemo(() => {
-    const pageItems: Item[] = [
-      ...navItems.map((n) => ({
-        id: n.href,
-        label: n.label,
-        hint: "Page",
-        action: () => router.push(n.href),
-      })),
-      {
-        id: "/#work",
-        label: "Selected work",
-        hint: "Section",
-        action: () => router.push("/#work"),
-      },
-      {
-        id: "/#contact",
-        label: "Contact form",
-        hint: "Section",
-        action: () => router.push("/#contact"),
-      },
-    ];
-    const socialItems: Item[] = socials.map((s) => ({
-      id: s.id,
-      label: s.label,
-      hint: "External",
-      action: () => {
-        if (s.external) window.open(s.href, "_blank", "noopener,noreferrer");
-        else window.location.href = s.href;
-      },
-    }));
-    return [...pageItems, ...socialItems];
-  }, [router]);
-
-  const filtered = items.filter((item) =>
-    item.label.toLowerCase().includes(query.toLowerCase().trim()),
-  );
-
+  const [current, setCurrent] = useState(0);
+  const list = useRef<HTMLDivElement>(null);
+  function open() {
+    setQuery("");
+    setCurrent(0);
+    dialog.current?.showModal();
+  }
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((v) => !v);
-        setQuery("");
-        setIndex(0);
+        if (dialog.current?.open) dialog.current.close();
+        else if (!document.querySelector("dialog[open]")) open();
       }
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
   }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
-  useEffect(() => {
-    setIndex(0);
-  }, [query]);
-
-  if (!open) return null;
-
-  function run(item: Item) {
-    setOpen(false);
-    item.action();
+  const items = [
+    ...navItems.map((n) => ({
+      label: n.label,
+      run: () => router.push(n.href),
+    })),
+    ...projects.map((p) => ({
+      label: p.title,
+      run: () => router.push("/work/" + p.slug),
+    })),
+    { label: "Switch day / night", run: toggleNight },
+    {
+      label: "Surprise me",
+      run: () =>
+        router.push(
+          "/work/" + projects[Math.floor(Math.random() * projects.length)].slug,
+        ),
+    },
+    {
+      label: "GitHub",
+      run: () =>
+        window.open(
+          "https://github.com/iamking-igris",
+          "_blank",
+          "noopener,noreferrer",
+        ),
+    },
+  ].filter((x) => x.label.toLowerCase().includes(query.trim().toLowerCase()));
+  function choose(i: number) {
+    if (items[i]) {
+      dialog.current?.close();
+      items[i].run();
+    }
   }
-
   return (
-    <div
-      className="fixed inset-0 z-[120] flex items-start justify-center bg-[color-mix(in_oklab,var(--color-ink)_40%,transparent)] px-4 pt-[15vh] backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command palette"
-      onClick={() => setOpen(false)}
-    >
-      <div
-        className="w-full max-w-lg overflow-hidden border border-[var(--color-line)] bg-[var(--color-paper)] shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+    <>
+      <button
+        className="round search"
+        title="Search (Ctrl / ⌘ K)"
+        aria-label="Search pages and projects"
+        onClick={open}
       >
-        <label className="sr-only" htmlFor="cmd-input">
-          Search commands
-        </label>
-        <input
-          id="cmd-input"
-          autoFocus
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault();
-              setIndex((i) => Math.min(i + 1, filtered.length - 1));
-            } else if (e.key === "ArrowUp") {
-              e.preventDefault();
-              setIndex((i) => Math.max(i - 1, 0));
-            } else if (e.key === "Enter" && filtered[index]) {
-              e.preventDefault();
-              run(filtered[index]);
-            }
-          }}
-          placeholder="Jump to…"
-          className="w-full border-0 border-b border-[var(--color-line)] bg-transparent px-5 py-4 text-body outline-none"
-        />
-        <ul className="max-h-72 overflow-auto py-2" role="listbox">
-          {filtered.length === 0 ? (
-            <li className="px-5 py-4 text-sm text-[var(--color-muted)]">
-              No matches
-            </li>
-          ) : (
-            filtered.map((item, i) => (
-              <li key={item.id} role="option" aria-selected={i === index}>
-                <button
-                  type="button"
-                  className={cn(
-                    "flex w-full items-center justify-between px-5 py-3 text-left text-sm",
-                    i === index && "bg-[var(--color-ink)] text-[var(--color-paper)]",
-                  )}
-                  onMouseEnter={() => setIndex(i)}
-                  onClick={() => run(item)}
-                >
-                  <span>{item.label}</span>
-                  {item.hint ? (
-                    <span
-                      className={cn(
-                        "text-[0.7rem] uppercase tracking-[0.12em]",
-                        i === index ? "opacity-70" : "text-[var(--color-muted)]",
-                      )}
-                    >
-                      {item.hint}
-                    </span>
-                  ) : null}
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
-        <p className="border-t border-[var(--color-line)] px-5 py-2 text-[0.65rem] uppercase tracking-[0.14em] text-[var(--color-muted)]">
-          ⌘K / Ctrl+K · Esc to close
-        </p>
-      </div>
-    </div>
+        <Search size={19} />
+      </button>
+      <dialog
+        className="palette"
+        ref={dialog}
+        aria-label="Quick navigation"
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close();
+        }}
+      >
+        <div>
+          <div className="line">
+            <Search />
+            <input
+              autoFocus
+              placeholder="Where to?"
+              aria-label="Search"
+              value={query}
+              onChange={(e) => {
+                setCurrent(0);
+                setQuery(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") choose(current);
+                if (
+                  items.length &&
+                  (e.key === "ArrowDown" || e.key === "ArrowUp")
+                ) {
+                  e.preventDefault();
+                  const index =
+                    (current +
+                      (e.key === "ArrowDown" ? 1 : -1) +
+                      items.length) %
+                    items.length;
+                  setCurrent(index);
+                  list.current?.children[index]?.scrollIntoView({
+                    block: "nearest",
+                  });
+                }
+              }}
+            />
+            <button
+              aria-label="Close search"
+              className="round"
+              onClick={() => dialog.current?.close()}
+            >
+              <X />
+            </button>
+          </div>
+          <div ref={list} className="results">
+            {items.map((x, i) => (
+              <button
+                className={current === i ? "highlight" : ""}
+                key={x.label}
+                onClick={() => choose(i)}
+              >
+                {x.label}
+                <ArrowUpRight size={18} />
+              </button>
+            ))}
+            {!items.length && <p>No match. Try “Work” or “Room”.</p>}
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }

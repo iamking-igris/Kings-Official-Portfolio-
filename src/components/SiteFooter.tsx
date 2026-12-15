@@ -1,77 +1,61 @@
 "use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { KingMark } from "@/components/KingMark";
-import { site } from "@/data/site";
+import { ArrowUp, ArrowUpRight, Send } from "lucide-react";
 import { socials } from "@/data/socials";
-import { cn } from "@/lib/utils";
-
-export function SiteFooter({ invert = false }: { invert?: boolean }) {
-  const [time, setTime] = useState("");
-
-  useEffect(() => {
-    const format = () =>
-      new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Africa/Lagos",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).format(new Date());
-    setTime(format());
-    const id = window.setInterval(() => setTime(format()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
+import { King } from "./King";
+import { Clock } from "./SiteHeader";
+import { usePathname } from "next/navigation";
+export function SiteFooter() {
+  const contact = usePathname() === "/contact";
   return (
-    <footer
-      className={cn(
-        invert
-          ? "theme-invert border-t border-[var(--color-invert-line)]"
-          : "border-t border-[var(--color-line)] bg-[var(--color-paper)] text-[var(--color-ink)]",
-      )}
-    >
-      <div className="page-wrap py-12 md:py-16">
-        <div className="flex flex-col gap-12 md:flex-row md:items-start md:justify-between">
-          <div className="space-y-5">
-            <Link href="/" aria-label={`${site.name} — home`}>
-              <KingMark size={28} invert={invert} />
+    <footer className="foot">
+      <div className="wrap">
+        <div className="footbody">
+          <div>
+            <span className="hand">
+              {contact ? "One more thing…" : "You made it all the way down!"}
+            </span>
+            <h2>{contact ? "Leave a little mark." : "Let’s talk."}</h2>
+            <Link
+              className="btn yellow"
+              href={contact ? "/guestbook" : "/contact"}
+            >
+              {contact ? "Sign my guestbook" : "Write a postcard"}
+              <Send size={19} />
             </Link>
-            <div>
-              <p className="text-sm tracking-[0.04em]">{site.name}</p>
-              <p className="mt-2 text-sm text-[var(--color-muted)]">
-                {site.roles.join(" · ")}
-              </p>
-            </div>
           </div>
-
-          {/* Footer nav intentionally removed per request */}
-
-          <div className="flex flex-col gap-6 md:items-end">
-            <ul className="flex flex-wrap gap-x-5 gap-y-3 md:justify-end">
-              {socials.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={link.href}
-                    rel={link.external ? "noreferrer noopener" : undefined}
-                    target={link.external ? "_blank" : undefined}
-                    className="nav-link px-0"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="text-[0.7rem] uppercase tracking-[0.16em] text-[var(--color-muted)]">
-              {site.location}
-              {time ? ` · ${time}` : ""} · {site.year}
-            </p>
-          </div>
+          <King color="#ff835d" />
         </div>
-
-        <p className="mt-12 text-[0.7rem] uppercase tracking-[0.16em] text-[var(--color-subtle)]">
-          Built with patience. Signed — KING.
-        </p>
+        <div className="footline">
+          <Clock />
+          <nav aria-label="Social and other links">
+            {socials
+              .filter((s) => ["github", "linkedin", "instagram"].includes(s.id))
+              .map((s) => (
+                <a href={s.href} key={s.id} target="_blank" rel="noreferrer">
+                  {s.label} <ArrowUpRight size={15} className="inline" />
+                </a>
+              ))}
+            <Link href="/guestbook">Guestbook</Link>
+            <Link href="/room">My room</Link>
+          </nav>
+          <button
+            className="round"
+            aria-label="Back to top"
+            onClick={() => {
+              document
+                .querySelector<HTMLElement>(".identity")
+                ?.focus({ preventScroll: true });
+              window.scrollTo(0, 0);
+            }}
+          >
+            <ArrowUp />
+          </button>
+        </div>
+        <small>
+          © {new Date().getFullYear()} Michael Anyanwu · Made in Lagos with
+          plenty of curiosity.
+        </small>
       </div>
     </footer>
   );

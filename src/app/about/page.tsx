@@ -1,137 +1,86 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { KingMark } from "@/components/KingMark";
-import { SiteFooter } from "@/components/SiteFooter";
-import { nowItems, techStack } from "@/data/capabilities";
-import { site } from "@/data/site";
-
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Michael Anyanwu — software engineer, product builder, and founder based in Lagos. Building IGRIS Tech and shipping client work.",
-};
-
-export default function AboutPage() {
+import { ArrowUpRight } from "lucide-react";
+import { SunSticker } from "@/components/home/Hero";
+export const metadata = { title: "About Michael" };
+export default function About() {
   return (
-    <>
-      <main id="main">
-        <header className="page-wrap pb-8 pt-12 md:pt-20">
-          <p className="kicker">About</p>
-          <h1 className="headline mt-6 max-w-[68rem]">
-            Michael Anyanwu.
-            <span className="mt-2 block text-[var(--color-muted)]">
-              Most people call me King.
-            </span>
+    <main className="wrap space" id="main">
+      <section className="bio">
+        <div className="page-head">
+          <p className="hand">Behind the keyboard</p>
+          <h1>
+            Michael
+            <br />
+            <span className="accent">Anyanwu.</span>
           </h1>
-        </header>
-
-        <section className="page-wrap grid gap-12 pb-16 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
-            <div className="img-frame relative aspect-[4/5] max-w-md overflow-hidden bg-[var(--color-ink)]">
-              <Image
-                src="/michael.jpg"
-                alt="Michael Anyanwu"
-                fill
-                className="object-cover object-[center_12%]"
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                priority
-              />
-            </div>
-          </div>
-
-          <div className="lg:col-span-6 lg:col-start-7">
-            <div className="max-w-[42rem] space-y-6 text-body text-[var(--color-muted)]">
-              <p>
-                I build software and products. Some of that is my own company —
-                IGRIS Tech. Some of it is product engineering inside a startup.
-                Some of it is client work for brands that need a digital surface
-                taken seriously.
-              </p>
-              <p>
-                The through-line is the same: take a rough idea, make the
-                decisions that matter, and ship something people can open and
-                use. I work across frontend, backend, APIs, AI integrations,
-                automation, and product engineering — not as a list of buzzwords,
-                but as the tools a build actually needs.
-              </p>
-              <p>
-                I learn by shipping. Code reviews, client feedback, and products
-                that have to work in the wild teach more than a stack of tutorials.
-                I&apos;m based in {site.location}.
-              </p>
-            </div>
-
-            <dl className="mt-12 space-y-8 border-t border-[var(--color-line)] pt-8">
-              <div>
-                <dt className="kicker">Practice</dt>
-                <dd className="mt-3">{site.roles.join(" · ")}</dd>
-              </div>
-              <div>
-                <dt className="kicker">Company</dt>
-                <dd className="mt-3">IGRIS Tech</dd>
-              </div>
-              <div>
-                <dt className="kicker">Availability</dt>
-                <dd className="mt-3">{site.availability}</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        <section className="section-y border-t border-[var(--color-line)]">
-          <div className="page-wrap grid gap-16 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <p className="kicker">How I work</p>
-              <h2 className="headline mt-4">Engineering and product in the same room.</h2>
-              <p className="mt-6 max-w-[42rem] text-body text-[var(--color-muted)]">
-                I don&apos;t separate “build it” from “should we build it.” Architecture
-                follows the job to be done. Taste is a constraint. Delivery is the
-                filter — if it can&apos;t be used, it isn&apos;t finished.
-              </p>
-            </div>
-            <div className="lg:col-span-6 lg:col-start-7">
-              <p className="kicker">Now</p>
-              <ol className="mt-6">
-                {nowItems.map((item, index) => (
-                  <li
-                    key={item}
-                    className="flex gap-5 border-t border-[var(--color-line)] py-5 last:border-b"
-                  >
-                    <span className="index-num pt-1">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <p>{item}</p>
-                  </li>
-                ))}
-              </ol>
-              <p className="kicker mt-12">Stack</p>
-              <p className="mt-4 font-[family-name:var(--font-display)] text-title leading-snug">
-                {techStack.join("  ·  ")}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="theme-invert">
-          <div className="page-wrap flex flex-col gap-8 py-16 md:flex-row md:items-center md:justify-between md:py-20">
-            <div className="flex items-center gap-6">
-              <KingMark size={36} invert />
-              <p className="headline">Have something to build?</p>
-            </div>
-            <Link
-              href="/contact"
-              className="cta-link"
-            >
-              Let&apos;s talk
-              <span className="arrow" aria-hidden="true">
-                →
-              </span>
+          <p>
+            Most people call me King. I live in Lagos, I’m from Imo, and
+            somewhere between school and studying physics I started making
+            websites for people.
+          </p>
+          <div className="actions">
+            <Link className="btn blue" href="/contact">
+              Say hello <ArrowUpRight />
+            </Link>
+            <Link className="under" href="/room">
+              Visit my room
             </Link>
           </div>
-        </section>
-      </main>
-      <SiteFooter invert />
-    </>
+        </div>
+        <figure>
+          <Image
+            priority
+            src="/michael.jpg"
+            width={912}
+            height={1136}
+            sizes="(max-width:800px) 80vw, 32vw"
+            alt="Michael with his phone in the mirror"
+          />
+          <span className="sun">
+            <SunSticker />
+          </span>
+          <figcaption className="hand">The other King.</figcaption>
+        </figure>
+      </section>
+      <section className="story">
+        <h2>My favourite part is when someone tries it.</h2>
+        <div>
+          <h3>Client work</h3>
+          <p>
+            For TEFFACH, the tricky part was getting ties and socks to look at
+            home in the same showroom. I spent a surprising amount of time
+            thinking about product photos.
+          </p>
+        </div>
+        <div>
+          <h3>Building for school</h3>
+          <p>
+            A teacher’s notes became the starting point for Richmirabel. When
+            I’m working on the physics section, I’m also one of the people who
+            could use it.
+          </p>
+        </div>
+        <div>
+          <h3>Working with others</h3>
+          <p>
+            On Dameen, I’ve worked on the tiny details people notice in everyday
+            conversations. On Fanecto, I’m figuring out how students and
+            landlords can coordinate an inspection.
+          </p>
+        </div>
+        <div>
+          <h3>My toolbox</h3>
+          <p>
+            TypeScript and React for the screens. Python, FastAPI and PostgreSQL
+            behind them. I still enjoy seeing how far I can get with plain HTML
+            and CSS.
+          </p>
+        </div>
+      </section>
+      <Link className="btn paper" href="/work">
+        See what I’ve made <ArrowUpRight />
+      </Link>
+    </main>
   );
 }

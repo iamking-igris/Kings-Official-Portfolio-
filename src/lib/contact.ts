@@ -4,9 +4,7 @@ export type ContactInput = {
   message: string;
 };
 
-export type ContactResult =
-  | { ok: true }
-  | { ok: false; error: string };
+export type ContactResult = { ok: true } | { ok: false; error: string };
 
 function validate(input: ContactInput): string | null {
   if (!input.name.trim() || input.name.trim().length < 2) {
@@ -37,8 +35,7 @@ export async function submitContact(
   if (!accessKey) {
     return {
       ok: false,
-      error:
-        "Contact form is not configured yet. Email michaelkm555@gmail.com directly, or set NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY.",
+      error: "The form is offline. Email michaelkm555@gmail.com directly.",
     };
   }
 
@@ -64,7 +61,9 @@ export async function submitContact(
     if (!res.ok || !data.success) {
       return {
         ok: false,
-        error: data.message || "Something went wrong. Please try again or email me directly.",
+        error:
+          data.message ||
+          "Something went wrong. Please try again or email me directly.",
       };
     }
 
