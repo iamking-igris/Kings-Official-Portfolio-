@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { projects } from "@/data/projects";
 import { Puppet } from "./King";
-import { useWorld } from "./World";
+import { PixelStudio } from "./PixelStudio";
+import { colours, useWorld } from "./World";
 
 const icons = [Crown, Star, Heart, Sun, Gamepad2, Send];
 const names = ["Crown", "Star", "Heart", "Sun", "Controller", "Plane"];
@@ -61,7 +62,7 @@ function Memory() {
     } else setPicks([...picks, i]);
   }
   return (
-    <section className="play-card">
+    <section id="match" className="play-card">
       <h2>Find the pairs.</h2>
       <p aria-live="polite">
         {won
@@ -103,11 +104,11 @@ function Memory() {
     </section>
   );
 }
-const colours = ["#3051eb", "#ad3c84", "#fb7348", "#148666", "#ffc527"];
 function Booth({ bonus }: { bonus: boolean }) {
-  const [hoodie, setHoodie] = useState(0);
-  const [shades, setShades] = useState(false);
-  const [hat, setHat] = useState(true);
+  const {
+    outfit: { hoodie, glasses: shades, crown: hat },
+    dress,
+  } = useWorld();
   const portrait = useRef<HTMLDivElement>(null);
   const { stamp } = useWorld();
   function download() {
@@ -129,9 +130,9 @@ function Booth({ bonus }: { bonus: boolean }) {
     stamp("booth");
   }
   return (
-    <section className="play-card booth">
+    <section id="booth" className="play-card booth">
       <h2>Photo booth.</h2>
-      <p>Dress Little King for the occasion.</p>
+      <p>Your outfit follows Little King around the site.</p>
       <div ref={portrait}>
         <Puppet color={colours[hoodie]} glasses={shades} crown={hat} />
       </div>
@@ -144,7 +145,7 @@ function Booth({ bonus }: { bonus: boolean }) {
               ["Blue", "Plum", "Orange", "Green", "Gold"][i] + " hoodie"
             }
             aria-pressed={hoodie === i}
-            onClick={() => setHoodie(i)}
+            onClick={() => dress({ hoodie: i })}
           >
             {hoodie === i && <Check />}
           </button>
@@ -155,7 +156,7 @@ function Booth({ bonus }: { bonus: boolean }) {
           <input
             type="checkbox"
             checked={shades}
-            onChange={(e) => setShades(e.target.checked)}
+            onChange={(e) => dress({ glasses: e.target.checked })}
           />{" "}
           Glasses
         </label>
@@ -163,7 +164,7 @@ function Booth({ bonus }: { bonus: boolean }) {
           <input
             type="checkbox"
             checked={hat}
-            onChange={(e) => setHat(e.target.checked)}
+            onChange={(e) => dress({ crown: e.target.checked })}
           />{" "}
           Crown
         </label>
@@ -179,6 +180,8 @@ const badges = [
   ["hello", "First visit"],
   ["room", "Curious visitor"],
   ["night", "Night owl"],
+  ["dance", "Dance partner"],
+  ["artist", "Pixel artist"],
   ["game", "Match master"],
   ["booth", "Sticker maker"],
   ["friendly", "Mascot whisperer"],
@@ -192,10 +195,17 @@ export function Playground() {
   const done = count === projects.length;
   return (
     <>
+      <nav className="games-nav" aria-label="Playground stations">
+        <a href="#match">Memory</a>
+        <a href="#booth">Photo booth</a>
+        <a href="#studio">Pixel studio</a>
+        <a href="#passport">Passport · {count}/6</a>
+      </nav>
       <div className="play-grid">
         <Memory />
         <Booth bonus={done} />
       </div>
+      <PixelStudio />
       <section id="passport" className="passport">
         <p className="hand">Souvenirs from around the site</p>
         <h2>Your passport.</h2>

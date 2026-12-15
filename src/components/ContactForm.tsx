@@ -124,6 +124,7 @@ export function ContactForm({ invert = false }: { invert?: boolean }) {
               <textarea
                 id={id}
                 name={field.name}
+                maxLength={1800}
                 rows={4}
                 value={values[field.name]}
                 aria-invalid={Boolean(error)}
@@ -137,6 +138,7 @@ export function ContactForm({ invert = false }: { invert?: boolean }) {
               <input
                 id={id}
                 name={field.name}
+                maxLength={field.type === "email" ? 254 : 80}
                 type={field.type}
                 autoComplete={field.autoComplete}
                 value={values[field.name]}
@@ -157,6 +159,10 @@ export function ContactForm({ invert = false }: { invert?: boolean }) {
         );
       })}
 
+      <p className="text-sm">
+        Your message and reply email go to my private Telegram inbox. They stay
+        off the public wall.
+      </p>
       {formError ? (
         <p role="alert" className="text-sm">
           {formError}

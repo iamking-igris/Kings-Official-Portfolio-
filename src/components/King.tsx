@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useWorld } from "./World";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { colours, useWorld } from "./World";
 
 export function Crown() {
   return (
@@ -48,7 +50,7 @@ export function Puppet({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <g fill="#262431">
+      <g className="feet" fill="#262431">
         <path d="M66 197Q61 209 69 237L96 238 108 211 119 236 152 234 152 193Z" />
         <g fill="#fffaf0">
           <path d="M70 227Q46 219 41 239Q39 251 60 251H98L96 230Z" />
@@ -143,12 +145,47 @@ export function Puppet({
 }
 export function King({
   color,
+  guide = false,
   celebrate = false,
 }: {
   color?: string;
+  guide?: boolean;
   celebrate?: boolean;
 }) {
-  const { idle, stamp } = useWorld();
+  const { idle, stamp, outfit, dress } = useWorld();
+  const [party, setParty] = useState(false);
+  const [open, setOpen] = useState(false);
+  const guideRef = useRef<HTMLDivElement>(null);
+  const danceTimer = useRef<number | undefined>(undefined);
+  function dance() {
+    setParty(true);
+    stamp("dance");
+    clearTimeout(danceTimer.current);
+    danceTimer.current = window.setTimeout(() => setParty(false), 1900);
+  }
+  useEffect(() => () => clearTimeout(danceTimer.current), []);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => {
+      if (
+        !guideRef.current?.contains(e.target as Node) &&
+        !face.current?.contains(e.target as Node)
+      )
+        setOpen(false);
+    };
+    function key(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        face.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
   const [count, setCount] = useState(0);
   const [talk, setTalk] = useState(false);
   const face = useRef<HTMLButtonElement>(null);
@@ -167,6 +204,8 @@ export function King({
       if (!box.width || box.bottom < 0 || box.top > innerHeight) return;
       const dx = Math.tanh((e.clientX - box.x - box.width / 2) / 160) * 4;
       const dy = Math.tanh((e.clientY - box.y - box.height * 0.45) / 140) * 3;
+      target!.style.setProperty("--lean", dx * 1.35 + "deg");
+      target!.style.setProperty("--lift", dy + "px");
       eyes!.style.translate = dx + "px " + dy + "px";
     }
     window.addEventListener("pointermove", watch, { passive: true });
@@ -176,37 +215,77 @@ export function King({
   useEffect(() => () => clearTimeout(timer.current), []);
   const lines = [
     "Hey, I’m Little King!",
-    "You found my crown!",
+    "Try my photo booth!",
     "Try the little door.",
-    "Okay, we’re friends now.",
+    "High five!",
   ];
   function greet() {
     if (count >= 3) stamp("friendly");
     setCount(count + 1);
     setTalk(true);
+    if (guide) setOpen(!open);
+    else dance();
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setTalk(false), 2300);
   }
   return (
-    <button
-      ref={face}
-      type="button"
-      className="king"
-      onClick={greet}
-      aria-label="Say hi to Little King"
-    >
-      <Puppet
-        color={color}
-        sleep={idle}
-        pose={talk || celebrate ? "cheer" : "wave"}
-      />
-      <span aria-live="polite">
-        {(talk || idle) && (
-          <span className="bubble">
-            {idle ? "Zzz…" : lines[(count - 1) % lines.length]}
-          </span>
-        )}
-      </span>
-    </button>
+    <>
+      <button
+        ref={face}
+        type="button"
+        className={
+          "king" + (party ? " dancing" : "") + (idle ? " sleeping" : "")
+        }
+        aria-expanded={guide ? open : undefined}
+        onClick={greet}
+        aria-label="Say hi to Little King"
+      >
+        <Puppet
+          color={outfit.hoodie === 0 && color ? color : colours[outfit.hoodie]}
+          glasses={outfit.glasses}
+          crown={outfit.crown}
+          sleep={idle}
+          pose={talk || celebrate || party ? "cheer" : "wave"}
+        />
+        <span aria-live="polite">
+          {(!guide || !open) && (talk || idle) && (
+            <span className="bubble">
+              {idle ? "Zzz…" : lines[(count - 1) % lines.length]}
+            </span>
+          )}
+        </span>
+      </button>
+      {guide && open && (
+        <div
+          className="king-menu bubble"
+          ref={guideRef}
+          role="group"
+          aria-label="Little King’s shortcuts"
+        >
+          <div>
+            <b className="hand">{party ? "Watch this!" : "I’m Little King!"}</b>
+            <button
+              onClick={() => {
+                setOpen(false);
+                face.current?.focus();
+              }}
+              aria-label="Close Little King menu"
+            >
+              ×
+            </button>
+          </div>
+          <button onClick={dance}>Do a little dance</button>
+          <button onClick={() => dress({ glasses: !outfit.glasses })}>
+            {outfit.glasses ? "Take off glasses" : "Try on glasses"}
+          </button>
+          <Link href="/playground#booth">
+            Pick my outfit <ArrowUpRight className="inline" size={16} />
+          </Link>
+          <Link href="/room">
+            Show me around <ArrowUpRight className="inline" size={16} />
+          </Link>
+        </div>
+      )}
+    </>
   );
 }

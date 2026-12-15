@@ -30,7 +30,9 @@ export function SiteFooter() {
           <Clock />
           <nav aria-label="Social and other links">
             {socials
-              .filter((s) => ["github", "linkedin", "instagram"].includes(s.id))
+              .filter((s) =>
+                ["github", "linkedin", "instagram", "x"].includes(s.id),
+              )
               .map((s) => (
                 <a href={s.href} key={s.id} target="_blank" rel="noreferrer">
                   {s.label} <ArrowUpRight size={15} className="inline" />

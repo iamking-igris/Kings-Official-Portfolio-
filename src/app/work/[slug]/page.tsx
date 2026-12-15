@@ -50,8 +50,7 @@ export default async function Case({ params }: Props) {
                 rel="noreferrer"
                 href={p.source}
               >
-                {p.slug === "dameen" ? "View PR #25" : "View code"}{" "}
-                <ArrowUpRight />
+                View code <ArrowUpRight />
               </a>
             )}
           </div>
@@ -77,6 +76,28 @@ export default async function Case({ params }: Props) {
               </div>
             ),
         )}
+        {p.contributions?.map((entry) => (
+          <div key={entry.pr}>
+            <h3>
+              <a
+                className="under"
+                href={
+                  "https://github.com/Bakareferanmi/dameeland/pull/" + entry.pr
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                View PR #{entry.pr}
+                <ArrowUpRight size={18} />
+              </a>
+            </h3>
+            <p>
+              <strong>{entry.title}</strong>
+              <br />
+              {entry.body}
+            </p>
+          </div>
+        ))}
         {p.notes && (
           <div>
             <h3>Build journal</h3>

@@ -989,3 +989,108 @@ body:has(dialog[open]) {
     display: none;
   }
 }
+.king .head {
+  transform-origin: 110px 140px;
+  transform: translateY(var(--lift, 0px)) rotate(var(--lean, 0deg));
+  transition: transform 0.22s ease-out;
+}
+.hero-king {
+  animation: arrive 0.9s cubic-bezier(0.2, 0.85, 0.25, 1.18) both;
+}
+.hero-king .king > .puppet {
+  animation: breathe 4.5s ease-in-out infinite;
+  transform-origin: 50% 95%;
+}
+.king.dancing .puppet {
+  animation: groove 0.45s ease-in-out 4;
+  transform-origin: 50% 95%;
+}
+.king.dancing .feet {
+  transform-origin: 110px 201px;
+  animation: kick 0.45s ease-in-out 4;
+}
+.king.sleeping .arm {
+  animation: none;
+}
+.king.sleeping .head {
+  transform: rotate(-11deg) translateY(5px);
+}
+.king-menu.bubble {
+  background: var(--panel);
+  color: var(--ink);
+  width: 215px;
+  max-width: none;
+  padding: 10px;
+  border-radius: 19px;
+  transform: rotate(-2deg);
+  left: 60%;
+  bottom: 78%;
+  text-align: left;
+  min-width: 0;
+  font:
+    650 14px "DM Sans Variable",
+    sans-serif;
+  box-shadow: none;
+}
+.king-menu div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 6px;
+}
+.king-menu .hand {
+  font-size: 23px;
+}
+.king-menu div button {
+  font-size: 23px;
+  width: 34px;
+}
+.king-menu > button,
+.king-menu > a {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px;
+  border-radius: 12px;
+}
+.king-menu > button:hover,
+.king-menu > a:hover {
+  background: var(--yellow);
+  color: #181820;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-35%) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(-1%) rotate(2deg);
+  }
+}
+@keyframes groove {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-14%) rotate(12deg);
+  }
+}
+@keyframes kick {
+  50% {
+    transform: rotate(-20deg);
+  }
+}
+@media (max-width: 850px) {
+  .hero-king .king-menu.bubble {
+    left: 25%;
+    bottom: 72%;
+    width: min(222px, 68vw);
+  }
+}

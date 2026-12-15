@@ -10,17 +10,14 @@ const assert = require("node:assert/strict");
     const btn = (name) => p.getByRole("button", { name, exact: true });
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message.slice(0, 200)));
-    let sent = 0;
-    await p.route("https://api.web3forms.com/**", async (route) => {
-      if (route.request().method() === "POST") {
-        assert.ok(route.request().postDataJSON().access_key);
-        sent++;
-      }
-      await route.fulfill({
-        status: 200,
-        json: { success: true },
-        headers: { "access-control-allow-origin": "*" },
-      });
+    const sent = [];
+    await p.route("**/api/inbox", async (route) => {
+      sent.push(route.request().postDataJSON());
+      await route.fulfill({ status: 201, json: { ok: true } });
+    });
+    let approved = [];
+    await p.route("**/api/guestbook", async (route) => {
+      await route.fulfill({ status: 200, json: approved });
     });
     const go = async (path, w = 1200) => {
       await p.setViewportSize({ width: w, height: 860 });
@@ -57,6 +54,12 @@ const assert = require("node:assert/strict");
     await p.locator(".pin").nth(6).click();
     await p.locator(".pin").nth(3).click();
     await p.waitForURL("**/contact");
+    await p
+      .locator('.channels a[href="https://wa.me/2348147648714"]')
+      .waitFor();
+    await p
+      .locator('.channels a[href="https://x.com/michaelanyanwu_"]')
+      .waitFor();
     await p.locator(".postcard button[type=submit]").click();
     assert.equal(await p.locator("[aria-invalid=true]").count(), 3);
     await p.fill("#contact-name", "Local test");
@@ -70,9 +73,36 @@ const assert = require("node:assert/strict");
     await p.check("input[type=checkbox]");
     await btn("Send for review").click();
     await p.getByText(/waiting for review/).waitFor();
-    assert.equal(sent, 2);
+    assert.deepEqual(
+      sent.map((e) => e.kind),
+      ["contact", "guest"],
+    );
+    assert.equal(sent[0].email, "example@example.com");
+    assert.equal(sent[1].consent, true);
+    assert.equal(await p.locator(".wall blockquote").count(), 1);
+    approved = [
+      {
+        id: 1,
+        name: sent[1].name,
+        message: sent[1].message,
+        sticker: sent[1].sticker,
+      },
+    ];
+    await btn("Refresh guestbook").click();
+    await p.locator(".wall").getByText("Checking a mock submission.").waitFor();
+    approved = [];
+    await btn("Refresh guestbook").click();
+    await p
+      .locator(".wall")
+      .getByText("Checking a mock submission.")
+      .waitFor({ state: "detached" });
+
     console.log("room controls, contact and guestbook mocked submissions OK");
     await go("/work", 390);
+    await btn("View inspection").click();
+    await btn("Open report").click();
+    await p.getByText("Inspection complete").waitFor();
+    await btn("Start again").click();
     await p.locator(".dameen button").first().click();
     assert.equal(
       await p.locator(".dameen button").first().getAttribute("aria-pressed"),
@@ -130,6 +160,21 @@ const assert = require("node:assert/strict");
     await btn("Move the crown").click();
     await p.locator(".hero-king .king").click();
     await p.locator(".hero-king .bubble").waitFor();
+    await btn("Do a little dance").click();
+    await btn("Try on glasses").click();
+    await p.keyboard.press("Escape");
+    await go("/about", 375);
+    await btn("In a chat").click();
+    await p.getByText("How much can two ticks say?").waitFor();
+    await go("/playground", 375);
+    await btn("Clear").click();
+    await p.locator(".pixel-grid button").first().click();
+    const exportImage = p.waitForEvent("download");
+    await btn("Save icon").click();
+    assert.equal((await exportImage).suggestedFilename(), "my-pixel-icon.png");
+    await btn("Undo").click();
+    assert.equal(await btn("Save icon").isDisabled(), true);
+
     await btn("Switch to night").waitFor();
     await go("/lost", 320);
     for (const path of [

@@ -8,7 +8,11 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 
+export const colours = ["#3051eb", "#ad3c84", "#fb7348", "#148666", "#ffc527"];
+type Outfit = { hoodie: number; glasses: boolean; crown: boolean };
 type State = {
+  outfit: Outfit;
+  dress: (choice: Partial<Outfit>) => void;
   night: boolean;
   toggleNight: () => void;
   stamps: string[];
@@ -26,6 +30,14 @@ export function World({ children }: { children: React.ReactNode }) {
   const [night, setNight] = useState(false);
   const [idle, setIdle] = useState(false);
   const [stamps, setStamps] = useState<string[]>([]);
+  const [outfit, setOutfit] = useState<Outfit>({
+    hoodie: 0,
+    glasses: false,
+    crown: true,
+  });
+  function dress(change: Partial<Outfit>) {
+    setOutfit((o) => ({ ...o, ...change }));
+  }
   const [ready, setReady] = useState(false);
   const stamp = useCallback(
     (id: string) => setStamps((old) => (old.includes(id) ? old : [...old, id])),
@@ -34,6 +46,13 @@ export function World({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setNight(document.documentElement.dataset.night === "true");
     try {
+      const look = JSON.parse(localStorage.getItem("ma-outfit") || "null");
+      if (look && Number.isInteger(look.hoodie) && colours[look.hoodie])
+        setOutfit({
+          hoodie: look.hoodie,
+          glasses: look.glasses === true,
+          crown: look.crown !== false,
+        });
       const saved = JSON.parse(localStorage.getItem("ma-passport") || "[]");
       if (Array.isArray(saved))
         setStamps(saved.filter((s) => typeof s === "string"));
@@ -44,10 +63,11 @@ export function World({ children }: { children: React.ReactNode }) {
     if (!ready) return;
     document.documentElement.dataset.night = String(night);
     try {
+      localStorage.setItem("ma-outfit", JSON.stringify(outfit));
       localStorage.setItem("ma-night", String(night));
       localStorage.setItem("ma-passport", JSON.stringify(stamps));
     } catch {}
-  }, [night, stamps, ready]);
+  }, [night, stamps, ready, outfit]);
   useEffect(() => {
     if (path === "/room") stamp("room");
     if (path === "/") stamp("hello");
@@ -72,7 +92,9 @@ export function World({ children }: { children: React.ReactNode }) {
     setNight(!night);
   }
   return (
-    <Context.Provider value={{ night, toggleNight, stamps, stamp, idle }}>
+    <Context.Provider
+      value={{ outfit, dress, night, toggleNight, stamps, stamp, idle }}
+    >
       {children}
     </Context.Provider>
   );

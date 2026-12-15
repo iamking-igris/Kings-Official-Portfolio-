@@ -1,57 +1,34 @@
 "use client";
 import { useState, FormEvent } from "react";
-import { site } from "@/data/site";
+import { submitNote } from "@/lib/contact";
+import { stickers } from "@/data/guestbook";
+import Link from "next/link";
 import { King } from "./King";
-const stickers = ["⭐", "👑", "🌻", "🚀", "🎨"];
+
 export function GuestForm() {
   const [sticker, set] = useState(stickers[0]);
   const [status, update] = useState<"ready" | "sending" | "sent" | "error">(
     "ready",
   );
-  const [fallback, setFallback] = useState("");
+  const [error, setError] = useState("");
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "sending") return;
     const form = new FormData(e.currentTarget);
     const name = String(form.get("nickname")).trim();
     const note = String(form.get("note")).trim();
-    if (!name || !note) {
-      update("error");
-      setFallback("");
-      return;
-    }
-    const message =
-      sticker +
-      " " +
-      name +
-      "\n" +
-      note +
-      "\nPublic guestbook permission granted.";
-    const access_key = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
-    setFallback(
-      "mailto:" +
-        site.email +
-        "?subject=Guestbook&body=" +
-        encodeURIComponent(message),
-    );
-    if (!access_key) {
-      update("error");
-      return;
-    }
     update("sending");
-    try {
-      const r = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          access_key,
-          subject: "Guestbook • for review",
-          from_name: "Portfolio guestbook",
-          message,
-        }),
-      });
-      update(r.ok && (await r.json()).success ? "sent" : "error");
-    } catch {
+    const result = await submitNote({
+      kind: "guest",
+      name,
+      message: note,
+      sticker,
+      consent: form.get("consent") === "on",
+      website: String(form.get("website") || ""),
+    });
+    if (result.ok) update("sent");
+    else {
+      setError(result.error);
       update("error");
     }
   }
@@ -67,9 +44,12 @@ export function GuestForm() {
     <form
       className="postcard guest"
       onSubmit={send}
-      onChange={() => update("ready")}
+      onChange={() => {
+        if (status === "error") update("ready");
+      }}
     >
       <fieldset disabled={status === "sending"}>
+        <input name="website" hidden autoComplete="off" tabIndex={-1} />
         <label>
           Nickname
           <input name="nickname" required maxLength={30} autoComplete="off" />
@@ -94,8 +74,9 @@ export function GuestForm() {
           ))}
         </div>
         <label className="consent">
-          <input type="checkbox" required /> Michael may publish my nickname and
-          note. I’ve left out personal details.
+          <input type="checkbox" name="consent" required /> Michael may publish
+          my nickname and note. I’ve left out personal details. Notes go to
+          Michael’s private Telegram inbox for review.
         </label>
         <button className="btn blue" disabled={status === "sending"}>
           {status === "sending" ? "Sending…" : "Send for review"}
@@ -103,17 +84,10 @@ export function GuestForm() {
       </fieldset>
       {status === "error" && (
         <p role="alert">
-          {fallback ? (
-            <>
-              Couldn’t send.{" "}
-              <a className="underline" href={fallback}>
-                Use email instead
-              </a>
-              .
-            </>
-          ) : (
-            "Please fill both fields."
-          )}
+          {error}{" "}
+          <Link href="/contact" className="underline">
+            Contact Michael
+          </Link>
         </p>
       )}
     </form>

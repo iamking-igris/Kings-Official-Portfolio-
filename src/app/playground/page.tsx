@@ -11,8 +11,8 @@ export default function Page() {
           <span className="accent">ground.</span>
         </h1>
         <p>
-          Beat my little memory game, make a mascot sticker or see what you’ve
-          collected on your way here.
+          Draw a pixel icon, dress Little King or beat the memory game.
+          Everything you make here stays on your device.
         </p>
       </div>
       <Playground />
