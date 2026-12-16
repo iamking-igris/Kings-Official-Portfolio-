@@ -135,14 +135,18 @@ const assert = require("node:assert/strict");
     const file = await sticker.path();
     const svg = require("fs").readFileSync(file, "utf8");
     assert.ok(svg.includes("#ffc527"));
-    // A downloaded sticker must keep all of its shading without the page.
-    const paints = [...svg.matchAll(/url\(#([^)]+)\)/g)];
-    assert.ok(paints.length > 0);
-    for (const [, id] of paints) assert.ok(svg.includes('id="' + id + '"'));
-    const ids = await p
-      .locator(".puppet defs [id]")
-      .evaluateAll((nodes) => nodes.map((n) => n.id));
-    assert.equal(new Set(ids).size, ids.length);
+    // The standalone sticker needs one visible outline per pair without site CSS.
+    const stickerFrames = await p.evaluate((source) => {
+      const doc = new DOMParser().parseFromString(source, "image/svg+xml");
+      return [...doc.querySelectorAll(".pen-a, .pen-b")].map(
+        (el) => el.getAttribute("opacity") ?? "1",
+      );
+    }, svg);
+    assert.ok(stickerFrames.length >= 8);
+    assert.ok(stickerFrames.every((alpha, i) => alpha === (i % 2 ? "0" : "1")));
+    await p.getByLabel("Crown", { exact: true }).uncheck();
+    assert.equal(await p.locator(".booth .floating-crown").count(), 0);
+    await p.getByLabel("Crown", { exact: true }).check();
     await btn("Start game").click();
     // Deal a predictable deck and solve it using the same controls as a visitor.
     await p.evaluate(() => {
@@ -181,6 +185,7 @@ const assert = require("node:assert/strict");
     await btn("Do a little dance").click();
     const dancing = await animations();
     assert.ok(dancing.includes("groove") && dancing.includes("leap-shadow"));
+    assert.ok(dancing.includes("redraw") && dancing.includes("high-five"));
     await p.emulateMedia({ reducedMotion: "reduce" });
     assert.deepEqual(await animations(), []);
     await btn("Try on glasses").click();
