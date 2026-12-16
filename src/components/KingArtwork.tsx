@@ -280,11 +280,17 @@ export function Puppet({
       <g className="figure">
         <g className="outfit">
           <g className="feet">
-            <path d="M91 209L88 239M128 207L134 238" strokeWidth="6" />
-            <path
-              fill={ink}
-              d="M88 235C67 227 52 244 64 245Q75 246 91 244ZM132 235Q152 227 161 242Q163 246 131 243Z"
-            />
+            <g className="left-step">
+              <path d="M91 209L88 239" strokeWidth="6" />
+              <path
+                fill={ink}
+                d="M88 235C67 227 52 244 64 245Q75 246 91 244Z"
+              />
+            </g>
+            <g className="right-step">
+              <path d="M128 207L134 238" strokeWidth="6" />
+              <path fill={ink} d="M132 235Q152 227 161 242Q163 246 131 243Z" />
+            </g>
           </g>
           {drawingArm !== "left" && (
             <Arm raised={pose !== "sit" && !sleep} color={color} />

@@ -1,3 +1,4 @@
+import { PageKing } from "@/components/PageKing";
 import { ContactForm } from "@/components/ContactForm";
 import { ArrowUpRight, Mail, MessageCircle, AtSign } from "lucide-react";
 import { socials } from "@/data/socials";
@@ -47,6 +48,7 @@ export default function Contact() {
               </a>
             ))}
         </div>
+        <PageKing />
       </section>
       <div className="postcard">
         <ContactForm />

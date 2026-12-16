@@ -23,6 +23,244 @@ export type Mood =
 export type Line = readonly [Mood, string];
 
 export const dialogue = {
+  about: [
+    ["sly", "That’s the other King. He handles the deadlines."],
+    [
+      "proud",
+      "Michael’s from Imo. This little corner of the web was built in Lagos.",
+    ],
+    [
+      "curious",
+      "Want a peek at his notebook? Try the page about two blue ticks.",
+    ],
+    ["laughing", "He built a physics test and then had to sit it himself."],
+    ["happy", "Ask him about the teacher whose notes became Richmirabel."],
+    ["focused", "Michael builds the screen and the API behind it."],
+    ["thinking", "He uses TypeScript up front and Python behind the scenes."],
+    [
+      "innocent",
+      "I keep his place in the notebook. Pixel keeps sitting on it.",
+    ],
+    [
+      "excited",
+      "Open ‘Right now’ in the notebook. There’s a house key involved.",
+    ],
+    ["cool", "Client work, physics and code. I take care of the dancing."],
+  ],
+  gallery: [
+    ["curious", "What would you check before renting a room? Try Fanecto."],
+    ["sly", "Every project has a crown. You know what to do."],
+    ["focused", "Short on time? Quick view puts all six in a list."],
+    ["happy", "Try a sketch here, then open the title for the full story."],
+    ["excited", "You can actually paint the Modeals wall. I’ve checked."],
+    ["cool", "Two fashion projects. I’m still wearing the same hoodie."],
+    [
+      "thinking",
+      "Richmirabel has one physics question for you. No timer, I promise.",
+    ],
+    ["curious", "Which project caught your eye?"],
+    ["proud", "I helped test the buttons."],
+    ["focused", "Check the little details."],
+    ["excited", "Try collecting the crowns!"],
+    ["shy", "That’s me in the Dameen demo. Leave me a reply."],
+  ],
+  fanTour: [
+    ["curious", "Would you take this studio? Check the inspection first."],
+    [
+      "focused",
+      "The neighbourhood is public. The exact address goes to the inspector.",
+    ],
+    ["sly", "My first question would be ‘Are cats allowed?’"],
+    ["thinking", "A photo can’t tell you if the taps work."],
+    [
+      "proud",
+      "Michael connected the listings to the API and added inspection reports.",
+    ],
+    ["happy", "Students can compare inspectors before agreeing a fee."],
+    [
+      "innocent",
+      "This one’s still in testing. The little house here is a demo.",
+    ],
+    ["excited", "Follow the pin from the listing to the report."],
+  ],
+  richTour: [
+    ["curious", "Twelve metres in three seconds. How fast did we go?"],
+    ["happy", "This one started with a teacher’s handwritten physics notes."],
+    ["nervous", "180 questions in a practice paper. Let’s start with one."],
+    [
+      "focused",
+      "Teachers check the questions before students get to see them.",
+    ],
+    ["thinking", "English gets 60 questions. Each elective gets 40."],
+    [
+      "excited",
+      "A student workspace and a teacher dashboard. I’d like a desk too.",
+    ],
+    ["sly", "Try the speed question. I’ll keep my eyes on my own paper."],
+    [
+      "proud",
+      "Michael built this for science students preparing for WAEC and JAMB.",
+    ],
+  ],
+  dameTour: [
+    [
+      "curious",
+      "Ever lost your place when a new message came in? Michael worked on that.",
+    ],
+    ["happy", "Try replying to the tiny version of me."],
+    ["focused", "One grey tick means sent. Two blue ticks mean seen."],
+    [
+      "thinking",
+      "Dameen belongs to Feranmi. Michael contributes to chat and comments.",
+    ],
+    ["sly", "Go on, press the heart. I’ll act surprised."],
+    ["proud", "Michael added a shortcut back to the latest chat message."],
+    [
+      "excited",
+      "Scroll down for the actual pull requests behind those details.",
+    ],
+    [
+      "innocent",
+      "That little chat stays in this demo. Pixel won’t get a notification.",
+    ],
+  ],
+  teffach: [
+    ["cool", "A burgundy tie with this hoodie? Hear me out."],
+    ["curious", "Try all three colours. Which one would you wear?"],
+    [
+      "focused",
+      "The photos came in different shapes. Keeping the fabric visible took work.",
+    ],
+    ["proud", "Michael built a showroom for ties, socks and branded clothing."],
+    ["thinking", "When the product’s this small, every stripe matters."],
+    ["sly", "Apparently a tie can be the star of an entire website."],
+    ["happy", "From the collection to an enquiry, the path is short."],
+    ["shy", "I’ve been practising the knot. It keeps coming out as a bow."],
+  ],
+  atelier: [
+    ["curious", "What if a website turned pages like a printed lookbook?"],
+    ["happy", "Big photographs, a few words, then room for the next piece."],
+    [
+      "focused",
+      "Michael changed the order of images and text for small screens.",
+    ],
+    ["cool", "Try the jackets. I’m taking notes for my next outfit."],
+    [
+      "proud",
+      "The label’s story, collection and enquiries all have a place here.",
+    ],
+    ["thinking", "A two-page spread has to feel right on a phone too."],
+    ["sly", "I’m available for the next runway show. Tiny sizes only."],
+    ["excited", "Use the arrows to turn the page. I like the last look."],
+  ],
+  modeals: [
+    ["excited", "Grab the slider. You’re in charge of the paint."],
+    ["sly", "No ladders required. A relief at my height."],
+    [
+      "focused",
+      "Michael split painting, decoration and renovation into separate services.",
+    ],
+    ["curious", "Would you hand over your keys before seeing a finished job?"],
+    [
+      "happy",
+      "You can go from a finished room to a quote request on your phone.",
+    ],
+    ["thinking", "That wall gives me ideas for my own room."],
+    [
+      "proud",
+      "The site puts examples of the team’s work beside their services.",
+    ],
+    ["innocent", "Any paw prints in the wet paint are purely decorative."],
+  ],
+  playground: [
+    ["sly", "You take X. I’ll bring my pencil."],
+    ["excited", "Six project crowns unlock my gold hoodie."],
+    ["happy", "Draw a tiny icon in Pixel Studio and take it home."],
+    ["cool", "The photo booth lets you keep a sticker of me."],
+    ["curious", "How many pairs can you remember at once?"],
+    ["innocent", "I’ve never lost a game. Please ignore the scoreboard."],
+    ["proud", "Your passport keeps track of what you find on this browser."],
+    ["thinking", "Should I keep the glasses? Try them on me in the booth."],
+    ["sly", "Fancy a quick match?"],
+    ["cool", "Meet me on the grid."],
+    ["thinking", "What should we draw?"],
+    ["excited", "Let’s try a new outfit!"],
+  ],
+  postcard: [
+    ["happy", "A simple hello works too."],
+    ["curious", "What are you building, and who’s it for? Start there."],
+    ["focused", "A deadline in mind? That’s useful to include."],
+    ["sly", "I’ll leave the actual reply to Michael."],
+    ["proud", "Your note goes straight to Michael’s private inbox."],
+    ["thinking", "One thing you’d like to fix is enough to start."],
+    ["excited", "There’s a WhatsApp shortcut here too."],
+    ["shy", "You can mention me. Just leave out the dancing."],
+  ],
+  guestWall: [
+    ["curious", "Which bit would you show a friend?"],
+    ["happy", "A nickname and a sticker make a lovely little signature."],
+    ["focused", "Michael checks every note before it goes on the wall."],
+    ["sly", "Be honest. Did Pixel steal the show?"],
+    ["thinking", "A favourite detail makes a great note."],
+    ["proud", "Keep private details off the wall. It’s open to everyone."],
+    ["excited", "If we played X and O, you can put the score in writing."],
+    ["innocent", "Pixel would sign with a paw print. I’d pick a crown."],
+  ],
+  inspected: [
+    ["focused", "Access confirmed. Now let’s check the report."],
+    ["curious", "Who’s visiting the property? Here’s your inspector."],
+    ["happy", "That’s the visit arranged. Ready to look inside?"],
+  ],
+  report: [
+    ["proud", "Water, power and access. There’s the checklist."],
+    ["focused", "That’s what the inspector checked on this visit."],
+    ["happy", "Now you’ve got more to go on than a picture."],
+  ],
+  correct: [
+    ["excited", "Exactly! Four metres every second."],
+    ["proud", "Four it is. I’ll put the calculator away."],
+    ["happy", "Full marks. Fancy a job teaching Pixel?"],
+  ],
+  retry: [
+    ["thinking", "How far in just one of those three seconds?"],
+    ["curious", "Try sharing twelve metres across three seconds."],
+    ["focused", "Distance over time. Give it another go."],
+  ],
+  liked: [
+    ["shy", "Oh! A little purple heart for me?"],
+    ["happy", "One like. I’m telling Pixel."],
+    ["innocent", "I promised I’d act surprised!"],
+  ],
+  replied: [
+    ["happy", "There’s your reply, right under my question."],
+    ["proud", "Look at us, having a whole conversation."],
+    ["sly", "Only we can see that one here."],
+  ],
+  tieLook: [
+    ["thinking", "Would you match the socks or let them clash?"],
+    ["proud", "Those diagonal stripes have won me over."],
+    ["cool", "That one could work with my crown."],
+    ["curious", "Is this the one, or should we keep looking?"],
+  ],
+  jacketLook: [
+    ["cool", "I can picture this with the sleeves rolled up."],
+    ["excited", "Now we’re ready for the runway."],
+    ["curious", "Keep this look or turn another page?"],
+    ["sly", "Do you think that pocket would fit Pixel?"],
+  ],
+  painted: [
+    ["laughing", "Pixel, don’t lean on that wall yet."],
+    ["excited", "A whole new room with one roller."],
+    ["sly", "Let’s call that the first coat."],
+  ],
+  stroll: [
+    ["happy", "Coming over!"],
+    ["curious", "Over here?"],
+    ["focused", "Watch the pencil. I’m on my way."],
+    ["sly", "You’re giving me a tour of my own room."],
+    ["excited", "Race you there!"],
+    ["cool", "Good spot. I can see the whole room."],
+  ],
   hello: [
     ["happy", "Hey! I’m Little King."],
     ["proud", "Michael built this. I supervise."],
@@ -144,12 +382,6 @@ export const dialogue = {
     ["happy", "I like this corner."],
     ["confused", "Wait. Which way is up?"],
   ],
-  work: [
-    ["curious", "Which project caught your eye?"],
-    ["proud", "I helped test the buttons."],
-    ["focused", "Check the little details."],
-    ["excited", "Try collecting the crowns!"],
-  ],
   contact: [
     ["happy", "I’ll get the envelope."],
     ["focused", "Michael reads the notes."],
@@ -161,12 +393,6 @@ export const dialogue = {
     ["curious", "Which sticker is yours?"],
     ["sly", "Pixel signs with a paw."],
     ["proud", "I look after the wall."],
-  ],
-  play: [
-    ["sly", "Fancy a quick match?"],
-    ["cool", "Meet me on the grid."],
-    ["thinking", "What should we draw?"],
-    ["excited", "Let’s try a new outfit!"],
   ],
   lost: [
     ["confused", "Did we take a wrong turn?"],
@@ -524,6 +750,26 @@ export const dialogue = {
 } as const satisfies Record<string, readonly Line[]>;
 
 export type Cue = keyof typeof dialogue;
+
+const routes: Record<string, Cue> = {
+  "/": "hello",
+  "/about": "about",
+  "/work": "gallery",
+  "/work/fanecto": "fanTour",
+  "/work/richmirabel": "richTour",
+  "/work/dameen": "dameTour",
+  "/work/teffach": "teffach",
+  "/work/atelier-lagos": "atelier",
+  "/work/modeals": "modeals",
+  "/contact": "postcard",
+  "/guestbook": "guestWall",
+  "/playground": "playground",
+  "/room": "room",
+};
+
+export function pageCue(path: string): Cue {
+  return routes[path] ?? "lost";
+}
 
 export function createVoice(random = Math.random) {
   const used = new Map<Cue, Set<number>>();

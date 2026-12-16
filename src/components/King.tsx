@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Cue, Line } from "@/lib/dialogue";
+import { pageCue, type Cue, type Line } from "@/lib/dialogue";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
 import { colours, useWorld } from "./World";
 import { Puppet } from "./KingArtwork";
@@ -138,12 +138,8 @@ export function King({
       peekTimer.current = window.setTimeout(() => setDuck(false), 1700);
     } else if (taps.hits >= 4) cue = "many";
     else if (taps.hits > 1) cue = "again";
-    else if (celebrate || path === "/contact") cue = "contact";
-    else if (path === "/guestbook") cue = "guest";
-    else if (path.startsWith("/work")) cue = "work";
-    else if (path === "/playground") cue = "play";
-    else if (path === "/room") cue = "room";
-    else if (!guide && path !== "/" && path !== "/about") cue = "lost";
+    else if (celebrate) cue = path === "/guestbook" ? "guest" : "contact";
+    else if (!guide) cue = pageCue(path);
     else if (guide && taps.total === 1 && stamps.includes("xo")) cue = "rival";
     else if (guide && taps.total === 1 && returning) cue = "welcomeBack";
     respond(cue);

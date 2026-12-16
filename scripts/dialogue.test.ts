@@ -1,3 +1,4 @@
+import { projects } from "../src/data/projects";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -5,11 +6,12 @@ import {
   type Cue,
   createVoice,
   lagosGreeting,
+  pageCue,
 } from "../src/lib/dialogue";
 
 test("Each situation gets a full run of distinct lines and varies its expressions", () => {
   const all = Object.values(dialogue).flat();
-  assert.ok(all.length >= 300);
+  assert.ok(all.length >= 459);
   assert.equal(new Set(all.map(([, text]) => text)).size, all.length);
   assert.equal(new Set(all.map(([mood]) => mood)).size, 20);
   assert.equal(dialogue.jokes.length, dialogue.punchlines.length);
@@ -43,4 +45,24 @@ test("Lagos greetings change at 6am, noon, 5pm and 10pm WAT regardless of browse
       expected,
     );
   }
+});
+
+test("Every page and case study has its own set of replies", () => {
+  const pages = [
+    "/",
+    "/about",
+    "/work",
+    "/contact",
+    "/guestbook",
+    "/playground",
+    "/room",
+    ...projects.map((p) => "/work/" + p.slug),
+  ];
+  const topics = pages.map(pageCue);
+  assert.equal(new Set(topics).size, pages.length);
+  for (const topic of topics) {
+    assert.notEqual(topic, "lost");
+    assert.ok(dialogue[topic].length >= 8, topic);
+  }
+  assert.equal(pageCue("/work/unknown"), "lost");
 });

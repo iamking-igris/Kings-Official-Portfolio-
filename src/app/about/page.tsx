@@ -1,3 +1,4 @@
+import { PageKing } from "@/components/PageKing";
 import { Notebook } from "@/components/Notebook";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,6 +29,7 @@ export default function About() {
               Visit my room
             </Link>
           </div>
+          <PageKing />
         </div>
         <figure>
           <Image

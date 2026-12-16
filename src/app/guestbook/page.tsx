@@ -1,3 +1,4 @@
+import { PageKing } from "@/components/PageKing";
 import { GuestForm } from "@/components/GuestForm";
 import { GuestWall } from "@/components/GuestWall";
 export const metadata = { title: "Guestbook" };
@@ -16,6 +17,7 @@ export default function Guestbook() {
             What made you smile? Leave a short note and pick a sticker. I read
             each message before it goes on the wall.
           </p>
+          <PageKing />
         </div>
         <GuestForm />
       </section>

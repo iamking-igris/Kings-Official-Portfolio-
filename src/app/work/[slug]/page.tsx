@@ -56,8 +56,7 @@ export default async function Case({ params }: Props) {
           </div>
         </div>
         <div>
-          <Exhibit project={p} />
-          <small>Interactive sketch · {p.category}</small>
+          <Exhibit project={p} guided />
         </div>
       </section>
       <section className="story">

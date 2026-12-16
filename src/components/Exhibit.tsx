@@ -14,6 +14,11 @@ import {
 } from "lucide-react";
 import { Project } from "@/data/projects";
 import { Puppet } from "./King";
+import { PageKing } from "./PageKing";
+import { useWorld } from "./World";
+import { type Cue, type Line } from "@/lib/dialogue";
+
+type Demo = { react: (cue: Cue) => void };
 
 const journey = [
   {
@@ -38,7 +43,7 @@ const journey = [
     action: "Start again",
   },
 ];
-function Fanecto() {
+function Fanecto({ react }: Demo) {
   const [index, setIndex] = useState(0);
   const step = journey[index];
   const Icon = step.icon;
@@ -114,7 +119,14 @@ function Fanecto() {
             {step.meta}
           </span>
         </div>
-        <button onClick={() => setIndex((index + 1) % journey.length)}>
+        <button
+          onClick={() => {
+            setIndex((index + 1) % journey.length);
+            react(
+              index === 0 ? "inspected" : index === 1 ? "report" : "fanTour",
+            );
+          }}
+        >
           {step.action}
           <ChevronRight size={16} />
         </button>
@@ -122,7 +134,7 @@ function Fanecto() {
     </div>
   );
 }
-function Richmirabel() {
+function Richmirabel({ react }: Demo) {
   const [choice, set] = useState("");
   return (
     <div className="quiz">
@@ -133,7 +145,14 @@ function Richmirabel() {
       <p>12 metres in 3 seconds. Average speed?</p>
       <div className="choices">
         {["3", "4", "9"].map((n) => (
-          <button key={n} aria-pressed={choice === n} onClick={() => set(n)}>
+          <button
+            key={n}
+            aria-pressed={choice === n}
+            onClick={() => {
+              set(n);
+              react(n === "4" ? "correct" : "retry");
+            }}
+          >
             {n} m/s
           </button>
         ))}
@@ -148,7 +167,7 @@ function Richmirabel() {
     </div>
   );
 }
-function Dameen() {
+function Dameen({ react }: Demo) {
   const [liked, setLiked] = useState(false);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -165,7 +184,10 @@ function Dameen() {
         <button
           aria-label="Like demo comment"
           aria-pressed={liked}
-          onClick={() => setLiked(!liked)}
+          onClick={() => {
+            setLiked(!liked);
+            react(liked ? "dameTour" : "liked");
+          }}
         >
           <Heart size={21} fill={liked ? "currentColor" : "none"} />
           {liked ? 1 : 0}
@@ -181,6 +203,7 @@ function Dameen() {
             const data = new FormData(e.currentTarget);
             setMessage(String(data.get("reply")).trim());
             setOpen(false);
+            react("replied");
           }}
         >
           <input
@@ -197,17 +220,18 @@ function Dameen() {
     </div>
   );
 }
-function Clothes({ ties }: { ties: boolean }) {
+function Clothes({ ties, react }: Demo & { ties: boolean }) {
   const [page, setPage] = useState(0);
+  function turn(delta: number) {
+    setPage((page + delta) % 3);
+    react(ties ? "tieLook" : "jacketLook");
+  }
   const tones = ties
     ? ["#821c3b", "#22316a", "#1a5543"]
     : ["#46372b", "#e06036", "#34637b"];
   return (
     <div className={"collection" + (ties ? " ties" : "")}>
-      <button
-        aria-label="Previous look"
-        onClick={() => setPage((page + 2) % 3)}
-      >
+      <button aria-label="Previous look" onClick={() => turn(2)}>
         <ChevronLeft />
       </button>
       <div>
@@ -256,13 +280,13 @@ function Clothes({ ties }: { ties: boolean }) {
           {ties ? "TEFFACH" : "ATELIER LAGOS"} &nbsp; 0{page + 1}
         </span>
       </div>
-      <button aria-label="Next look" onClick={() => setPage((page + 1) % 3)}>
+      <button aria-label="Next look" onClick={() => turn(1)}>
         <ChevronRight />
       </button>
     </div>
   );
 }
-function Modeals() {
+function Modeals({ react }: Demo) {
   const [paint, setPaint] = useState(58);
   return (
     <div className="paint">
@@ -276,31 +300,54 @@ function Modeals() {
           min="0"
           max="100"
           value={paint}
-          onChange={(e) => setPaint(+e.target.value)}
+          onChange={(e) => {
+            const value = +e.target.value;
+            setPaint(value);
+            if (value === 100 || value === 0) react("painted");
+          }}
         />
       </label>
     </div>
   );
 }
-export function Exhibit({ project: p }: { project: Project }) {
+export function Exhibit({
+  project: p,
+  guided = false,
+}: {
+  project: Project;
+  guided?: boolean;
+}) {
+  const { speak } = useWorld();
+  const [reaction, setReaction] = useState<Line>();
+  function react(cue: Cue) {
+    if (guided) setReaction(speak(cue));
+  }
   return (
-    <div
-      className={"exhibit " + p.slug}
-      style={{ background: p.color }}
-      role="group"
-      aria-label={p.title + " interactive illustration"}
-    >
-      {p.slug === "fanecto" ? (
-        <Fanecto />
-      ) : p.slug === "richmirabel" ? (
-        <Richmirabel />
-      ) : p.slug === "dameen" ? (
-        <Dameen />
-      ) : p.slug === "modeals" ? (
-        <Modeals />
-      ) : (
-        <Clothes ties={p.slug === "teffach"} />
+    <>
+      <div
+        className={"exhibit " + p.slug}
+        style={{ background: p.color }}
+        role="group"
+        aria-label={p.title + " interactive illustration"}
+      >
+        {p.slug === "fanecto" ? (
+          <Fanecto react={react} />
+        ) : p.slug === "richmirabel" ? (
+          <Richmirabel react={react} />
+        ) : p.slug === "dameen" ? (
+          <Dameen react={react} />
+        ) : p.slug === "modeals" ? (
+          <Modeals react={react} />
+        ) : (
+          <Clothes react={react} ties={p.slug === "teffach"} />
+        )}
+      </div>
+      {guided && (
+        <PageKing
+          reaction={reaction}
+          clearReaction={() => setReaction(undefined)}
+        />
       )}
-    </div>
+    </>
   );
 }

@@ -328,13 +328,6 @@ input[type="checkbox"] {
   transform: translateY(-3px);
   color: var(--accent);
 }
-.room-king {
-  position: absolute;
-  bottom: 4%;
-  left: 45%;
-  width: 21%;
-  transform: translateZ(35px);
-}
 .hint {
   text-align: center;
   margin: 32px 0 22px;
@@ -409,9 +402,7 @@ input[type="checkbox"] {
     text-align: center;
     padding: 10px 2px;
   }
-  .room-king {
-    transform: none;
-  }
+
   .hint {
     font-size: 23px;
   }
@@ -683,32 +674,94 @@ input[type="checkbox"] {
 }
 
 /* Little King and Pixel share the rug. Keep the desk shortcuts above both. */
+.room-floor {
+  position: absolute;
+  inset: 70% 0 0;
+  width: 100%;
+  border-radius: 0 0 22px 22px;
+  cursor: crosshair;
+}
 .room-king,
 .room-cat {
   position: absolute;
-  transition:
-    left 0.65s steps(9, end),
-    bottom 0.55s steps(8, end);
   border-radius: 35%;
 }
 .room-king {
-  left: 37%;
+  left: 43%;
   bottom: 4%;
   width: 20%;
+  translate: -50% 0;
+  --stride: 1;
 }
-.room-king[data-place="lamp"] {
-  left: 12%;
+.room-king[data-direction="left"] {
+  --stride: -1;
 }
-.room-king[data-place="window"] {
-  left: 75%;
+.room-king[data-walking="true"] .figure {
+  transform-origin: 110px 240px;
+  animation: walk-bob 0.36s steps(3) infinite;
 }
-.room-king[data-place="desk"] {
-  left: 46%;
+.room-king[data-walking="true"] .left-step,
+.room-king[data-walking="true"] .right-step {
+  transform-origin: 91px 209px;
+  animation: stride 0.72s steps(6) infinite;
 }
-.room-king[data-place="cat"] {
-  left: 44%;
+.room-king[data-walking="true"] .right-step {
+  transform-origin: 128px 209px;
+  animation-delay: -0.36s;
+}
+.room-king[data-walking="true"] .pupil {
+  translate: calc(4px * var(--stride)) 0;
+}
+@keyframes stride {
+  0%,
+  100% {
+    transform: rotate(calc(25deg * var(--stride)));
+  }
+  25% {
+    transform: translateY(-7px);
+  }
+  50% {
+    transform: rotate(calc(-25deg * var(--stride)));
+  }
+  75% {
+    transform: translateY(1px);
+  }
+}
+@keyframes walk-bob {
+  0%,
+  100% {
+    transform: translateY(3px) rotate(calc(4deg * var(--stride)));
+  }
+  50% {
+    transform: translateY(-3px) rotate(calc(2deg * var(--stride)));
+  }
+}
+.walk-controls {
+  display: flex;
+  max-width: 1000px;
+  margin: 9px auto 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: clamp(13px, 1.5vw, 16px);
+}
+.walk-controls button {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 700;
+  min-height: 44px;
+}
+.walk-controls button:hover {
+  text-decoration: underline;
 }
 .room-cat {
+  transition:
+    left 0.65s steps(9, end),
+    bottom 0.55s steps(8, end);
   left: 65%;
   bottom: 6%;
   width: 15%;
@@ -755,7 +808,7 @@ input[type="checkbox"] {
 }
 .room-talk {
   max-width: 1000px;
-  margin: 18px auto 0;
+  margin: 8px auto 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -829,4 +882,130 @@ input[type="checkbox"] {
   .room-cat {
     width: 17%;
   }
+}
+
+/* A small hand-written margin note, always in the flow of the page. */
+.guided-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  align-items: center;
+  gap: 4%;
+}
+.page-king {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  max-width: 490px;
+  container-type: inline-size;
+}
+.aside-king {
+  width: clamp(64px, 20cqw, 100px);
+  flex: none;
+  transition: transform 0.2s;
+}
+.aside-king:hover {
+  transform: rotate(-6deg) translateY(-4px);
+}
+:root[data-night="true"] .aside-king .puppet {
+  color: var(--ink);
+  --sketch-paper: var(--paper);
+}
+.ink-note {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--panel);
+  border: var(--edge);
+  border-radius: 22px 19px 24px 14px;
+  box-shadow: 3px 3px var(--line);
+}
+.ink-note::before {
+  content: "";
+  position: absolute;
+  top: 48%;
+  left: -9px;
+  width: 15px;
+  height: 15px;
+  transform: skewY(-14deg) rotate(45deg);
+  border-left: var(--edge);
+  border-bottom: var(--edge);
+  background: var(--panel);
+  pointer-events: none;
+}
+.new-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  min-height: 86px;
+  padding: 11px 14px 11px 18px;
+  border-radius: inherit;
+}
+.page-king .new-line .hand {
+  font-size: clamp(20px, 5.5cqw, 24px);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.new-line svg {
+  color: var(--accent);
+  flex: none;
+  transition: transform 0.25s;
+}
+.new-line:hover svg {
+  transform: rotate(-12deg) scale(1.16);
+}
+.king-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 0 14px 3px 18px;
+  border-top: 1px dashed var(--muted);
+}
+.king-pick :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 750;
+}
+.king-pick :is(a, button):hover {
+  text-decoration: underline;
+}
+@container (max-width:365px) {
+  .new-line {
+    padding: 10px 11px 10px 14px;
+    gap: 6px;
+  }
+  .new-line svg {
+    width: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .guided-intro {
+    display: block;
+    margin-bottom: 36px;
+  }
+  .guided-intro .page-head {
+    padding-bottom: 0;
+  }
+}
+
+.guided-intro h1 {
+  text-wrap: balance;
+}
+@media (min-width: 901px) {
+  .work-intro h1 {
+    font-size: min(6.7vw, 87px);
+  }
+}
+.perspective,
+.room-talk,
+.walk-controls {
+  max-width: clamp(720px, 97svh, 1000px);
 }
