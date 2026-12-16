@@ -150,6 +150,9 @@ export function King({
           <button onClick={() => dress({ glasses: !outfit.glasses })}>
             {outfit.glasses ? "Take off glasses" : "Try on glasses"}
           </button>
+          <Link href="/playground#xo">
+            Play X and O <ArrowUpRight className="inline" size={16} />
+          </Link>
           <Link href="/playground#booth">
             Pick my outfit <ArrowUpRight className="inline" size={16} />
           </Link>

@@ -1,3 +1,4 @@
+import "./noughts.css";
 import { Playground } from "@/components/Playground";
 export const metadata = { title: "Playground" };
 export default function Page() {
@@ -11,8 +12,8 @@ export default function Page() {
           <span className="accent">ground.</span>
         </h1>
         <p>
-          Draw a pixel icon, dress Little King or beat the memory game.
-          Everything you make here stays on your device.
+          Play X and O with Little King, find matching pairs, draw a pixel icon
+          or pick his outfit.
         </p>
       </div>
       <Playground />

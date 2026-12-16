@@ -188,12 +188,14 @@ export function Puppet({
   glasses = false,
   sleep = false,
   pose = "wave",
+  drawingArm,
   crown = true,
 }: {
   color?: string;
   glasses?: boolean;
   sleep?: boolean;
   pose?: "wave" | "sit" | "cheer";
+  drawingArm?: "left" | "right";
   crown?: boolean;
 }) {
   const happy = pose === "cheer" && !sleep;
@@ -227,10 +229,14 @@ export function Puppet({
               d="M88 235C67 227 52 244 64 245Q75 246 91 244ZM132 235Q152 227 161 242Q163 246 131 243Z"
             />
           </g>
-          <Arm raised={pose !== "sit" && !sleep} color={color} />
-          <g transform={mirror}>
-            <Arm raised={happy} color={color} />
-          </g>
+          {drawingArm !== "left" && (
+            <Arm raised={pose !== "sit" && !sleep} color={color} />
+          )}
+          {drawingArm !== "right" && (
+            <g transform={mirror}>
+              <Arm raised={happy} color={color} />
+            </g>
+          )}
           <Hoodie color={color} />
         </g>
         <Head glasses={glasses} sleep={sleep} happy={happy} crown={crown} />

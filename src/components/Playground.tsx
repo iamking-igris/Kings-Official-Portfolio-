@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { projects } from "@/data/projects";
 import { Puppet } from "./King";
+import { Noughts } from "./Noughts";
 import { PixelStudio } from "./PixelStudio";
 import { colours, useWorld } from "./World";
 
@@ -183,6 +184,7 @@ const badges = [
   ["dance", "Dance partner"],
   ["artist", "Pixel artist"],
   ["game", "Match master"],
+  ["xo", "Beat Little King"],
   ["booth", "Sticker maker"],
   ["friendly", "Mascot whisperer"],
   ["plane", "Pilot"],
@@ -196,11 +198,13 @@ export function Playground() {
   return (
     <>
       <nav className="games-nav" aria-label="Playground stations">
+        <a href="#xo">X and O</a>
         <a href="#match">Memory</a>
         <a href="#booth">Photo booth</a>
         <a href="#studio">Pixel studio</a>
         <a href="#passport">Passport · {count}/6</a>
       </nav>
+      <Noughts />
       <div className="play-grid">
         <Memory />
         <Booth bonus={done} />

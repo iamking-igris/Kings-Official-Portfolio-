@@ -190,6 +190,66 @@ const assert = require("node:assert/strict");
     assert.deepEqual(await animations(), []);
     await btn("Try on glasses").click();
     await p.keyboard.press("Escape");
+    await king.click();
+    await p.getByRole("link", { name: "Play X and O" }).click();
+    await p.waitForURL("**/playground#xo");
+    const xo = p.locator("#xo");
+    const square = (i) => xo.locator(".xo-cells button").nth(i);
+
+    const waitForTurn = () =>
+      xo.getByText("Your turn", { exact: true }).waitFor();
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    await square(0).click();
+    await xo.locator(".xo-drawing .puppet").waitFor();
+    assert.equal(await square(1).getAttribute("aria-disabled"), "true");
+    await btn("Restart round").click();
+    await p.waitForTimeout(1250);
+    assert.equal(await xo.locator(".xo-o,.xo-x").count(), 0);
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.setViewportSize({ width: 375, height: 830 });
+    await square(0).focus();
+    await p.keyboard.press("ArrowRight");
+    assert.equal(
+      await square(1).evaluate((el) => el === document.activeElement),
+      true,
+    );
+    const play = async (i) => {
+      await square(i).click();
+      await waitForTurn();
+    };
+    await play(0);
+    assert.equal(await square(4).getAttribute("aria-label"), "Centre, O");
+    await play(8);
+    const topRightIsO = (await square(2).getAttribute("aria-label")).endsWith(
+      ", O",
+    );
+    await play(topRightIsO ? 6 : 2);
+    const winAt = topRightIsO ? [3, 7] : [1, 5];
+    for (const i of winAt) {
+      if ((await square(i).getAttribute("aria-disabled")) === "false") {
+        await square(i).click();
+        break;
+      }
+    }
+    await xo.getByText("You win!").waitFor();
+    await p.getByText("★ Beat Little King").waitFor();
+    await btn("Rematch").click();
+    await play(0);
+    await play(1);
+    await square(5).click();
+    await xo.getByText("Little King wins!").waitFor();
+    await btn("Rematch").click();
+    for (const i of [0, 1, 6, 5]) await play(i);
+    await square(7).click();
+    await xo.getByText("It’s a draw!").waitFor();
+    assert.deepEqual(await xo.locator("strong").allTextContents(), [
+      "1",
+      "1",
+      "1",
+    ]);
+    console.log(
+      "X and O animation, cancellation, keyboard, win, loss, draw and rematches OK",
+    );
     await go("/about", 375);
     await btn("In a chat").click();
     await p.getByText("How much can two ticks say?").waitFor();
