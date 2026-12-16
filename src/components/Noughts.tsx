@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import type { Cue, Line } from "@/lib/dialogue";
 import { RotateCcw } from "lucide-react";
 import {
   chooseMove,
@@ -94,6 +95,7 @@ function Drawing({ cell, finish }: { cell: number; finish: () => void }) {
         <g ref={body}>
           <svg x="-43" y="-51" width="86" height="102" overflow="visible">
             <Puppet
+              mood="focused"
               pose="sit"
               drawingArm={side === 1 ? "left" : "right"}
               color={hoodie}
@@ -131,29 +133,22 @@ function commentary(
   winner: ReturnType<typeof result>["winner"],
   turns: number,
   drawing: boolean,
-) {
-  if (winner === "X") return ["You win!", "Okay, you can borrow my crown."];
-  if (winner === "O") return ["Little King wins!", "Three in a row! Rematch?"];
-  if (winner === "draw")
-    return ["It’s a draw!", "We’re both too good at this."];
-  if (drawing)
-    return [
-      "Little King is drawing…",
-      turns === 1 ? "One very round O…" : "Steady hand…",
-    ];
-  if (turns % 2)
-    return [
-      "Little King is thinking…",
-      turns < 4 ? "Hmm. Where do I put this?" : "I see what you’re doing.",
-    ];
-  const responses = [
-    "You’re X. I’ll draw the Os!",
-    "Your move. Make it count!",
-    "I’m keeping an eye on you.",
-    "It’s getting crowded!",
-    "One square left!",
+): [string, Cue] {
+  if (winner === "X") return ["You win!", "loss"];
+  if (winner === "O") return ["Little King wins!", "win"];
+  if (winner === "draw") return ["It’s a draw!", "tie"];
+  if (drawing) return ["Little King is drawing…", "drawO"];
+  if (turns % 2) return ["Little King is thinking…", "think"];
+  return [
+    "Your turn",
+    turns === 0
+      ? "invite"
+      : turns === 8
+        ? "last"
+        : turns >= 6
+          ? "tight"
+          : "move",
   ];
-  return ["Your turn", responses[turns / 2]];
 }
 
 export function Noughts() {
@@ -161,7 +156,7 @@ export function Noughts() {
     updateGame,
     initialGame,
   );
-  const { outfit, stamp } = useWorld();
+  const { outfit, stamp, speak } = useWorld();
   const { line, winner } = result(board);
   const pending = kingTurn(board);
   const finish = useCallback(() => dispatch({ type: "finish" }), []);
@@ -180,7 +175,14 @@ export function Noughts() {
     return () => clearTimeout(timer);
   }, [board, busy, pending]);
   const turns = board.filter(Boolean).length;
-  const [status, lineOfChat] = commentary(winner, turns, busy);
+  const [status, cue] = commentary(winner, turns, busy);
+  const [[mood, lineOfChat], setReply] = useState<Line>([
+    "happy",
+    "You’re X. I’ll draw the Os!",
+  ]);
+  useEffect(() => {
+    setReply(speak(cue));
+  }, [cue, speak]);
   return (
     <section id="xo" className="xo" aria-labelledby="xo-heading">
       <div className="xo-intro">
@@ -204,6 +206,7 @@ export function Noughts() {
             </svg>
           ) : (
             <Puppet
+              mood={mood}
               pose={
                 winner === "O" ? "cheer" : pending || winner ? "sit" : "wave"
               }

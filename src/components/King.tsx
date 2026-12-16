@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { usePathname } from "next/navigation";
+import type { Cue, Line } from "@/lib/dialogue";
+import { ArrowUpRight, RefreshCw } from "lucide-react";
 import { colours, useWorld } from "./World";
 import { Puppet } from "./KingArtwork";
 
@@ -16,12 +18,48 @@ export function King({
   guide?: boolean;
   celebrate?: boolean;
 }) {
-  const { idle, stamp, outfit, dress } = useWorld();
+  const { idle, stamp, outfit, dress, speak, returning, stamps } = useWorld();
+  const path = usePathname();
+  const [line, setLine] = useState<Line>(["happy", "Hey, I’m Little King!"]);
+  const [thought, setThought] = useState<Line | null>(null);
+  const [duck, setDuck] = useState(false);
+  const tally = useRef({ at: 0, hits: 0, total: 0 });
+  const peekTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(peekTimer.current), []);
+  function respond(cue: Cue) {
+    if (cue !== "duck") setDuck(false);
+    setThought(null);
+    setLine(speak(cue));
+  }
+  // One quiet thought on the home page. Never interrupt a menu or form.
+  useEffect(() => {
+    if (!guide || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const start = window.setTimeout(() => {
+      const box = face.current?.getBoundingClientRect();
+      if (
+        !box ||
+        box.top < 140 ||
+        box.bottom > innerHeight ||
+        tally.current.total ||
+        document.hidden ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      setThought(speak("thought"));
+    }, 12500);
+    const end = window.setTimeout(() => setThought(null), 17500);
+    return () => {
+      clearTimeout(start);
+      clearTimeout(end);
+    };
+  }, [guide, speak]);
   const [party, setParty] = useState(false);
   const [open, setOpen] = useState(false);
   const guideRef = useRef<HTMLDivElement>(null);
   const danceTimer = useRef<number | undefined>(undefined);
   function dance() {
+    respond("dance");
     setParty(true);
     stamp("dance");
     clearTimeout(danceTimer.current);
@@ -50,7 +88,6 @@ export function King({
       document.removeEventListener("keydown", key);
     };
   }, [open]);
-  const [count, setCount] = useState(0);
   const [talk, setTalk] = useState(false);
   const face = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -85,28 +122,49 @@ export function King({
   }, [idle]);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const lines = [
-    "Hey, I’m Little King!",
-    "Try my photo booth!",
-    "Try the little door.",
-    "High five!",
-  ];
   function greet() {
-    if (count >= 3) stamp("friendly");
-    setCount(count + 1);
-    setTalk(true);
-    if (guide) setOpen(!open);
-    else dance();
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setTalk(false), 2300);
+    const now = Date.now();
+    const taps = tally.current;
+    taps.hits = now - taps.at < 4300 ? taps.hits + 1 : 1;
+    taps.at = now;
+    if (++taps.total === 4) stamp("friendly");
+    let cue: Cue = "hello";
+    if (taps.hits >= 6) {
+      cue = "duck";
+      taps.hits = 0;
+      setDuck(true);
+      setParty(false);
+      clearTimeout(peekTimer.current);
+      peekTimer.current = window.setTimeout(() => setDuck(false), 1700);
+    } else if (taps.hits >= 4) cue = "many";
+    else if (taps.hits > 1) cue = "again";
+    else if (celebrate || path === "/contact") cue = "contact";
+    else if (path === "/guestbook") cue = "guest";
+    else if (path.startsWith("/work")) cue = "work";
+    else if (path === "/playground") cue = "play";
+    else if (path === "/room") cue = "room";
+    else if (!guide && path !== "/" && path !== "/about") cue = "lost";
+    else if (guide && taps.total === 1 && stamps.includes("xo")) cue = "rival";
+    else if (guide && taps.total === 1 && returning) cue = "welcomeBack";
+    respond(cue);
+    if (guide) setOpen(true);
+    else {
+      setTalk(true);
+      clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setTalk(false), 4100);
+    }
   }
+  const mood = thought?.[0] ?? (talk || open ? line[0] : undefined);
   return (
     <>
       <button
         ref={face}
         type="button"
         className={
-          "king" + (party ? " dancing" : "") + (idle ? " sleeping" : "")
+          "king" +
+          (duck ? " peeking" : "") +
+          (party ? " dancing" : "") +
+          (idle ? " sleeping" : "")
         }
         aria-expanded={guide ? open : undefined}
         onClick={greet}
@@ -117,12 +175,19 @@ export function King({
           glasses={outfit.glasses}
           crown={outfit.crown}
           sleep={idle}
-          pose={talk || celebrate || party ? "cheer" : "wave"}
+          mood={mood}
+          pose={
+            party || open || celebrate || mood === "excited"
+              ? "cheer"
+              : mood && mood !== "happy"
+                ? "sit"
+                : "wave"
+          }
         />
         <span aria-live="polite">
-          {(!guide || !open) && (talk || idle) && (
-            <span className="bubble">
-              {idle ? "Zzz…" : lines[(count - 1) % lines.length]}
+          {!open && (talk || idle || thought) && (
+            <span className={thought ? "bubble thought" : "bubble"}>
+              {idle ? "Zzz…" : (thought?.[1] ?? line[1])}
             </span>
           )}
         </span>
@@ -135,7 +200,15 @@ export function King({
           aria-label="Little King’s shortcuts"
         >
           <div>
-            <b className="hand">{party ? "Watch this!" : "I’m Little King!"}</b>
+            <b className="hand" aria-live="polite">
+              {line[1]}
+            </b>
+            <button
+              aria-label="Say something else"
+              onClick={() => respond("hello")}
+            >
+              <RefreshCw size={16} />
+            </button>
             <button
               onClick={() => {
                 setOpen(false);
@@ -147,7 +220,12 @@ export function King({
             </button>
           </div>
           <button onClick={dance}>Do a little dance</button>
-          <button onClick={() => dress({ glasses: !outfit.glasses })}>
+          <button
+            onClick={() => {
+              respond(outfit.glasses ? "bare" : "glasses");
+              dress({ glasses: !outfit.glasses });
+            }}
+          >
             {outfit.glasses ? "Take off glasses" : "Try on glasses"}
           </button>
           <Link href="/playground#xo">
@@ -157,7 +235,7 @@ export function King({
             Pick my outfit <ArrowUpRight className="inline" size={16} />
           </Link>
           <Link href="/room">
-            Show me around <ArrowUpRight className="inline" size={16} />
+            Visit Pixel & me <ArrowUpRight className="inline" size={16} />
           </Link>
         </div>
       )}

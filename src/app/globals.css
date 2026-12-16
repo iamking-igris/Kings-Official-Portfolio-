@@ -1016,7 +1016,9 @@ body:has(dialog[open]) {
     left: 85%;
   }
   .foot .bubble {
-    left: 15%;
+    left: auto;
+    right: 0;
+    transform: rotate(-5deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1220,5 +1222,129 @@ body:has(dialog[open]) {
     left: 25%;
     bottom: 104%;
     width: min(222px, 68vw);
+  }
+}
+
+.king-menu.bubble {
+  width: min(285px, 78vw);
+  padding: 10px;
+}
+.king-menu .hand {
+  flex: 1;
+  line-height: 1.05;
+  font-size: 22px;
+}
+.king-menu div {
+  min-height: 55px;
+}
+.king-menu div button {
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.king-menu > button,
+.king-menu > a {
+  padding: 8px 10px;
+}
+.king .bubble {
+  pointer-events: none;
+  width: max-content;
+  max-width: min(215px, 61vw);
+  font-size: 21px;
+}
+.king .thought {
+  border-radius: 50%;
+  padding: 17px 21px;
+  box-shadow: none;
+}
+.thought::before,
+.thought::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: 40%;
+  background: #fff;
+  border: 2px solid;
+  border-radius: 100%;
+  width: 14px;
+  height: 14px;
+}
+.thought::after {
+  width: 8px;
+  height: 8px;
+  bottom: -22px;
+  left: 34%;
+}
+.king.peeking .puppet {
+  transform-origin: 50% 98%;
+  animation: hide-and-peek 1.7s steps(6, end) both;
+}
+.king.peeking .figure {
+  animation: none;
+}
+@keyframes hide-and-peek {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  22%,
+  64% {
+    transform: translate(22%, 8%) rotate(12deg) scale(0.65);
+    clip-path: inset(0 0 51% 0);
+  }
+  82% {
+    transform: translateY(-5%) rotate(-5deg);
+  }
+}
+.puppet:is([data-mood="curious"], [data-mood="confused"], [data-mood="shy"])
+  .head {
+  rotate: -7deg;
+  transform-origin: 110px 140px;
+}
+.puppet:is([data-mood="sad"], [data-mood="bored"]) .head {
+  translate: 0 6px;
+}
+.puppet:is([data-mood="shocked"], [data-mood="excited"]) .head {
+  animation: surprise 0.48s steps(5, end);
+}
+.puppet[data-mood="dizzy"] .head,
+.puppet[data-mood="laughing"] .head {
+  transform-origin: 110px 145px;
+  animation: giggle 0.32s steps(4, end) 4;
+}
+@keyframes surprise {
+  40% {
+    translate: 0 -11px;
+  }
+}
+@keyframes giggle {
+  30% {
+    rotate: -6deg;
+  }
+  70% {
+    rotate: 6deg;
+  }
+}
+@media (max-width: 850px) {
+  .hero-king .king-menu.bubble {
+    width: min(275px, 78vw);
+    left: 18%;
+    bottom: 99%;
+  }
+  .hero-king .king .bubble {
+    left: 88%;
+  }
+}
+@media (max-width: 380px) {
+  .king-menu div {
+    min-height: 46px;
+  }
+  .king-menu .hand {
+    font-size: 19px;
+  }
+  .king-menu > button,
+  .king-menu > a {
+    padding: 7px 9px;
   }
 }

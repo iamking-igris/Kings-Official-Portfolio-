@@ -180,6 +180,7 @@ function Booth({ bonus }: { bonus: boolean }) {
 const badges = [
   ["hello", "First visit"],
   ["room", "Curious visitor"],
+  ["pixel", "Pixel’s friend"],
   ["night", "Night owl"],
   ["dance", "Dance partner"],
   ["artist", "Pixel artist"],

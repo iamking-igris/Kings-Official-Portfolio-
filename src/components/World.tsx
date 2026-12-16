@@ -6,6 +6,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { createVoice } from "@/lib/dialogue";
 import { usePathname } from "next/navigation";
 
 export const colours = ["#3051eb", "#ad3c84", "#fb7348", "#148666", "#ffc527"];
@@ -18,6 +19,8 @@ type State = {
   stamps: string[];
   stamp: (id: string) => void;
   idle: boolean;
+  speak: ReturnType<typeof createVoice>;
+  returning: boolean;
 };
 const Context = createContext<State | null>(null);
 export function useWorld() {
@@ -27,6 +30,8 @@ export function useWorld() {
 }
 export function World({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const [speak] = useState(() => createVoice());
+  const [returning, setReturning] = useState(false);
   const [night, setNight] = useState(false);
   const [idle, setIdle] = useState(false);
   const [stamps, setStamps] = useState<string[]>([]);
@@ -54,6 +59,7 @@ export function World({ children }: { children: React.ReactNode }) {
           crown: look.crown !== false,
         });
       const saved = JSON.parse(localStorage.getItem("ma-passport") || "[]");
+      setReturning(Array.isArray(saved) && saved.includes("hello"));
       if (Array.isArray(saved))
         setStamps(saved.filter((s) => typeof s === "string"));
     } catch {}
@@ -93,7 +99,17 @@ export function World({ children }: { children: React.ReactNode }) {
   }
   return (
     <Context.Provider
-      value={{ outfit, dress, night, toggleNight, stamps, stamp, idle }}
+      value={{
+        outfit,
+        dress,
+        night,
+        toggleNight,
+        stamps,
+        stamp,
+        idle,
+        speak,
+        returning,
+      }}
     >
       {children}
     </Context.Provider>

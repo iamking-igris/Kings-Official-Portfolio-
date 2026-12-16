@@ -1,3 +1,4 @@
+import type { Mood } from "@/lib/dialogue";
 const paper = "#fff9ed";
 const ink = "currentColor";
 const mirror = "translate(220 0) scale(-1 1)";
@@ -94,42 +95,96 @@ function Hoodie({ color }: { color: string }) {
   );
 }
 
-function Face({
-  glasses,
-  sleep,
-  happy,
-}: {
-  glasses: boolean;
-  sleep: boolean;
-  happy: boolean;
-}) {
+const eyes = {
+  open: "M89 100L89 107M134 99L134 106",
+  squint: "M82 104L96 104M127 103L141 103",
+  joy: "M82 106Q88 96 96 105M127 105Q134 95 141 105",
+  closed: "M82 103Q89 112 96 103M127 102Q134 111 141 102",
+  wink: "M89 100L89 107M127 105Q134 95 141 105",
+  glance: "M94 100L94 106M139 99L139 105",
+  round:
+    "M88 98C80 98 82 110 89 110C97 110 96 98 88 98ZM134 97C125 97 127 109 134 109C142 109 141 97 134 97Z",
+  cross: "M83 98L95 109M83 109L95 98M128 97L140 108M128 108L140 97",
+};
+const lips = {
+  smile: "M102 123Q112 134 123 120",
+  grin: "M101 123Q112 126 123 121C120 136 105 138 101 123Z",
+  smirk: "M105 125Q119 128 124 120",
+  flat: "M105 125L119 125",
+  oh: "M108 126C108 116 117 116 116 125C115 133 107 132 108 126Z",
+  frown: "M102 128Q112 119 122 127",
+  wobble: "M100 126L106 123L112 127L118 122L123 125",
+  small: "M108 124Q112 128 116 123",
+  pout: "M107 124L115 121L113 127L119 128",
+};
+const brows = {
+  raised: "M81 84Q89 78 96 83M127 83Q134 77 141 83",
+  tilted: "M82 83L96 86M126 82Q135 77 142 82",
+  down: "M82 83L95 89M128 88L141 82",
+  worried: "M82 87L95 81M128 80L141 86",
+};
+type Features = [keyof typeof eyes, keyof typeof lips, (keyof typeof brows)?];
+const expressions: Record<Mood, Features> = {
+  happy: ["open", "smile"],
+  curious: ["glance", "small", "tilted"],
+  sly: ["wink", "smirk", "tilted"],
+  sleepy: ["closed", "oh"],
+  shocked: ["round", "oh", "raised"],
+  cool: ["squint", "smirk"],
+  shy: ["closed", "small"],
+  thinking: ["glance", "pout"],
+  suspicious: ["squint", "flat", "tilted"],
+  excited: ["joy", "grin"],
+  annoyed: ["squint", "frown", "down"],
+  proud: ["closed", "smirk", "raised"],
+  nervous: ["open", "wobble", "worried"],
+  sad: ["closed", "frown", "worried"],
+  confused: ["open", "pout", "tilted"],
+  laughing: ["joy", "grin", "raised"],
+  focused: ["open", "flat", "down"],
+  dizzy: ["cross", "wobble"],
+  innocent: ["round", "small"],
+  bored: ["squint", "pout"],
+};
+
+function Face({ glasses, mood }: { glasses: boolean; mood: Mood }) {
+  const [eye, mouth, brow] = expressions[mood];
   return (
     <g className="expression">
-      {sleep ? (
+      <g className="blink">
         <path
-          d="M81 105Q89 115 97 104M127 104Q135 114 142 103M108 124C108 115 117 115 116 123C115 131 107 130 108 124Z"
-          strokeWidth="4"
+          className="pupil"
+          d={eyes[eye]}
+          strokeWidth={
+            eye === "open" || eye === "glance" ? 7 : eye === "round" ? 3.5 : 4.5
+          }
         />
-      ) : (
-        <>
-          <g className="blink">
-            <path className="pupil" d="M89 100Q88 104 89 109" strokeWidth="7" />
-            {happy ? (
-              <path d="M126 107Q134 97 142 105" strokeWidth="4.5" />
-            ) : (
-              <path className="pupil" d="M134 99L134 108" strokeWidth="7" />
-            )}
-          </g>
-          {happy ? (
-            <path
-              fill={ink}
-              strokeWidth="3"
-              d="M101 123Q112 126 123 121C120 136 105 138 101 123Z"
-            />
-          ) : (
-            <path strokeWidth="4.5" d="M102 123Q112 134 123 120" />
-          )}
-        </>
+      </g>
+      {brow && (
+        <path
+          d={brows[brow]}
+          strokeWidth="3.2"
+          transform={glasses ? "translate(0 -4)" : undefined}
+        />
+      )}
+      <path
+        fill={mouth === "grin" ? ink : "none"}
+        strokeWidth={mouth === "grin" ? 3 : 4.4}
+        d={lips[mouth]}
+      />
+      {mood === "shy" && (
+        <path
+          stroke="#ff8061"
+          strokeWidth="3.4"
+          d="M72 115l-3 6m10-6-3 6m70-7-3 6m10-6-3 6"
+        />
+      )}
+      {mood === "nervous" && (
+        <path
+          d="M159 78q-13 17-1 17q10-2 1-17Z"
+          strokeWidth="3"
+          fill="#93dafa"
+        />
       )}
       {glasses && (
         <path
@@ -143,13 +198,11 @@ function Face({
 
 function Head({
   glasses,
-  sleep,
-  happy,
+  mood,
   crown,
 }: {
   glasses: boolean;
-  sleep: boolean;
-  happy: boolean;
+  mood: Mood;
   crown: boolean;
 }) {
   return (
@@ -166,7 +219,7 @@ function Head({
           second="M62 73C73 84 107 61 96 54C83 48 79 78 98 76C116 76 134 56 121 54C110 52 108 76 125 77Q143 77 151 67"
         />
       </g>
-      <Face glasses={glasses} happy={happy} sleep={sleep} />
+      <Face glasses={glasses} mood={mood} />
       {crown && (
         <g className="floating-crown">
           <g transform="translate(50 9) rotate(-12 30 19) scale(.49)">
@@ -189,16 +242,19 @@ export function Puppet({
   sleep = false,
   pose = "wave",
   drawingArm,
+  mood,
   crown = true,
 }: {
   color?: string;
   glasses?: boolean;
   sleep?: boolean;
   pose?: "wave" | "sit" | "cheer";
+  mood?: Mood;
   drawingArm?: "left" | "right";
   crown?: boolean;
 }) {
   const happy = pose === "cheer" && !sleep;
+  const expression = sleep ? "sleepy" : (mood ?? (happy ? "excited" : "happy"));
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -206,6 +262,7 @@ export function Puppet({
       aria-hidden="true"
       className={"puppet " + pose}
       color="#191921"
+      data-mood={expression}
       stroke={ink}
       fill="none"
       strokeWidth="5.4"
@@ -239,7 +296,7 @@ export function Puppet({
           )}
           <Hoodie color={color} />
         </g>
-        <Head glasses={glasses} sleep={sleep} happy={happy} crown={crown} />
+        <Head glasses={glasses} mood={expression} crown={crown} />
       </g>
     </svg>
   );

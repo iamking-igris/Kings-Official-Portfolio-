@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { King } from "./King";
+import { useHouse } from "./House";
 import { useWorld } from "./World";
 
 const stops = [
@@ -88,6 +88,7 @@ function Window({ night }: { night: boolean }) {
 }
 export function Room() {
   const { night, toggleNight, stamp } = useWorld();
+  const { actors, panel, react, screen } = useHouse();
   const [hint, setHint] = useState("");
   const [sunset, setSunset] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -118,8 +119,11 @@ export function Room() {
           key={s.label}
           {...props}
           onClick={() => {
-            if (s.label === "Lamp") toggleNight();
-            else {
+            if (s.label === "Lamp") {
+              toggleNight();
+              react("lamp", night ? "light" : "dark");
+            } else {
+              react("window", night !== sunset ? "sun" : "stars");
               setSunset(!sunset);
               stamp("window");
             }
@@ -248,7 +252,7 @@ export function Room() {
               fill="white"
               stroke="none"
             >
-              &lt;MA /&gt;
+              {screen}
             </text>
             <path fill="#d8daed" d="M300 383H534L553 402H283Z" />
             <path fill="#5240be" d="M602 392 611 348H646L644 392Z" />
@@ -264,12 +268,11 @@ export function Room() {
               d="M900 496C804 494 786 413 820 419Q860 421 892 464Q826 321 885 348Q921 372 908 450Q941 347 971 374Q990 402 900 496Z"
             />
           </svg>
-          <div className="room-king">
-            <King />
-          </div>
+          {actors}
           {controls(true)}
         </div>
       </div>
+      {panel}
       <p className="hint hand" aria-live="polite">
         {hint || "Pick a spot or use the key below."}
       </p>

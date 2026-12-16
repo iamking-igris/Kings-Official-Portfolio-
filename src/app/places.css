@@ -681,3 +681,152 @@ input[type="checkbox"] {
     padding: 9px 12px;
   }
 }
+
+/* Little King and Pixel share the rug. Keep the desk shortcuts above both. */
+.room-king,
+.room-cat {
+  position: absolute;
+  transition:
+    left 0.65s steps(9, end),
+    bottom 0.55s steps(8, end);
+  border-radius: 35%;
+}
+.room-king {
+  left: 37%;
+  bottom: 4%;
+  width: 20%;
+}
+.room-king[data-place="lamp"] {
+  left: 12%;
+}
+.room-king[data-place="window"] {
+  left: 75%;
+}
+.room-king[data-place="desk"] {
+  left: 46%;
+}
+.room-king[data-place="cat"] {
+  left: 44%;
+}
+.room-cat {
+  left: 65%;
+  bottom: 6%;
+  width: 15%;
+}
+.room-cat[data-desk="true"] {
+  left: 35%;
+  bottom: 36%;
+  width: 14%;
+}
+.room-cat .pixel {
+  width: 100%;
+  overflow: visible;
+}
+.room-king:hover .head {
+  rotate: -5deg;
+  transform-origin: 110px 146px;
+}
+.room .pin {
+  z-index: 2;
+}
+.pixel .tail {
+  transform-origin: 87px 117px;
+  animation: swish 2.6s steps(7, end) infinite;
+}
+.pixel .cat-head {
+  transform-origin: 56px 81px;
+  transition: rotate 0.28s;
+}
+.room-cat:hover .cat-head {
+  rotate: -9deg;
+}
+.pixel.purring .cat-head {
+  animation: purr 0.66s steps(4, end) infinite;
+}
+@keyframes swish {
+  50% {
+    transform: rotate(18deg);
+  }
+}
+@keyframes purr {
+  50% {
+    transform: translateY(-4px) rotate(8deg);
+  }
+}
+.room-talk {
+  max-width: 1000px;
+  margin: 18px auto 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 22px;
+}
+.room-speech {
+  padding: 18px 23px;
+  border: var(--edge);
+  box-shadow: var(--shadow);
+  border-radius: 6px 24px 24px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.room-speech strong {
+  display: block;
+  color: var(--accent);
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.room-speech p {
+  font-size: clamp(23px, 2.25vw, 30px);
+  min-height: 2.2em;
+}
+.talk-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.talk-choices button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 10px 15px;
+  border-radius: 40px;
+  background: var(--panel);
+  border: var(--edge);
+  min-height: 44px;
+}
+.talk-choices svg {
+  width: 17px;
+  height: 17px;
+}
+.talk-choices button:first-child {
+  background: var(--yellow);
+  color: #191921;
+}
+.talk-choices button:hover {
+  box-shadow: 2px 3px var(--line);
+  transform: translateY(-2px);
+}
+@media (max-width: 800px) {
+  .room-talk {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .room-speech {
+    padding: 14px 18px;
+  }
+  .talk-choices {
+    gap: 7px;
+  }
+  .talk-choices button {
+    font-size: 14px;
+    padding: 9px 12px;
+  }
+  .room-king {
+    width: 22%;
+  }
+  .room-cat {
+    width: 17%;
+  }
+}

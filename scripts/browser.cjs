@@ -47,6 +47,31 @@ const assert = require("node:assert/strict");
     await p.getByText(/Correct!/).waitFor();
     console.log("palette and quiz OK");
     await go("/room", 1280);
+    const speech = () => p.locator(".room-speech p").innerText();
+    await btn("Tell me a joke").click();
+    const setup = await speech();
+    await btn("Go on…").click();
+    assert.notEqual(await speech(), setup);
+    await btn("Ask a question").click();
+    await btn("What’s Fanecto?").click();
+    const answer = await speech();
+    await btn("What’s Fanecto?").click();
+    assert.notEqual(await speech(), answer);
+    assert.equal(
+      await p.locator(".room-speech a").getAttribute("href"),
+      "/work/fanecto",
+    );
+    await btn("Back to the room").click();
+    await btn("Crown Pixel").click();
+    await btn("Take back the crown from Pixel").click();
+    await btn("Let Pixel code").click();
+    await btn("What did he type?").click();
+    await p.getByText("meow();", { exact: true }).waitFor();
+    await btn("Pet Pixel").click();
+    const purr = await speech();
+    await btn("Pet him again").click();
+    assert.notEqual(await speech(), purr);
+    console.log("Room dialogue, Pixel, crown and keyboard OK");
     await p.locator(".pin").nth(1).click();
     await p.waitForFunction(
       () => document.documentElement.dataset.night === "true",
@@ -181,6 +206,14 @@ const assert = require("node:assert/strict");
     await p.locator(".hero-king .king").click();
     await p.locator(".hero-king .bubble").waitFor();
     assert.equal(await king.locator(".arm").count(), 2);
+    const replies = new Set();
+    for (let i = 0; i < 12; i++) {
+      await btn("Say something else").click();
+      replies.add(await p.locator(".king-menu .hand").innerText());
+    }
+    assert.equal(replies.size, 12);
+    for (let i = 0; i < 5; i++) await king.click();
+    assert.ok(await king.evaluate((el) => el.classList.contains("peeking")));
     await p.emulateMedia({ reducedMotion: "no-preference" });
     await btn("Do a little dance").click();
     const dancing = await animations();
