@@ -157,7 +157,7 @@ export function Hero() {
             <Crown />
           </button>
           <div className="hero-king">
-            <King />
+            <King guide />
           </div>
           <button
             className={"plane" + (flight ? " flying" : "")}

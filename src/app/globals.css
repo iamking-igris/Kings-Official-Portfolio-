@@ -567,7 +567,7 @@ body:has(dialog[open]) {
   transform: translate(-50%, -25%) rotate(14deg);
   touch-action: none;
   cursor: grab;
-  filter: drop-shadow(2px 2px 0 #191820);
+
   transition: transform 0.18s;
 }
 .crown:active {
@@ -627,7 +627,6 @@ body:has(dialog[open]) {
   position: absolute;
   left: -1%;
   bottom: -6%;
-  filter: drop-shadow(3px 5px 0 #121320);
 }
 .king {
   position: relative;
@@ -642,21 +641,109 @@ body:has(dialog[open]) {
   width: 100%;
   overflow: visible;
 }
-.puppet .arm {
-  transform-origin: 70px 171px;
-  animation: wave 4s ease-in-out infinite;
+.king .expression {
+  transition: translate 0.15s ease-out;
 }
-.blink {
-  transform-origin: 110px 113px;
-  animation: blink 5s infinite;
+.king .pupil {
+  translate: var(--focus-x, 0px) 0;
+  transition: translate 0.1s ease-out;
+}
+:root[data-night="true"] .hero-king .puppet,
+:root[data-night="true"] .mobilemenu .puppet,
+:root[data-night="true"] .lost .puppet,
+.foot .puppet {
+  color: #fff9ed;
+  --sketch-paper: #1c1b28;
+}
+.puppet .sketch-paper {
+  fill: var(--sketch-paper, #fff9ed);
+}
+/* Alternate two outlines on held frames, like a drawn loop. */
+.pen-a,
+.pen-b {
+  animation: redraw 0.55s steps(1, end) infinite;
+}
+.pen-b {
+  animation-delay: -0.275s;
+}
+@keyframes redraw {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+.puppet .arm {
+  transform-origin: 36px 157px;
+  animation: wave 4s steps(4, end) infinite;
+}
+/* Wait until the pen has finished the homepage drawing before waving. */
+.hero-king .king:not(:hover) .wave .arm,
+.hero-king .wave .hello-marks {
+  animation-delay: 0.78s;
+}
+.puppet .blink {
+  transform-origin: 110px 104px;
+  animation: blink 4s steps(2, end) infinite;
 }
 .cheer .arm,
 .king:hover .arm {
-  animation: wave 0.7s infinite;
+  animation: high-five 0.65s steps(4, end) infinite;
 }
-.cheer .secondArm {
-  transform-origin: 146px 160px;
-  transform: rotate(-133deg);
+.puppet .floating-crown {
+  transform-origin: 80px 28px;
+  animation: hover-crown 2s steps(6, end) infinite;
+}
+.cheer .floating-crown {
+  animation: pop-crown 0.75s steps(5, end) both;
+}
+.puppet .hello-marks,
+.puppet .crown-ticks {
+  animation: flick 4s steps(1, end) infinite;
+}
+.puppet .crown-ticks {
+  animation-delay: -2s;
+}
+.cheer .hello-marks,
+.cheer .crown-ticks {
+  animation: none;
+}
+@keyframes high-five {
+  0%,
+  100% {
+    transform: rotate(-15deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes hover-crown {
+  50% {
+    transform: translate(2px, -5px) rotate(5deg);
+  }
+}
+@keyframes pop-crown {
+  32% {
+    transform: translate(12px, -19px) rotate(18deg);
+  }
+  67% {
+    transform: translate(-2px, 0) rotate(-4deg);
+  }
+}
+@keyframes flick {
+  0%,
+  16%,
+  32% {
+    opacity: 1;
+  }
+  9%,
+  25%,
+  40%,
+  100% {
+    opacity: 0;
+  }
 }
 .bubble {
   position: absolute;
@@ -686,18 +773,17 @@ body:has(dialog[open]) {
 }
 @keyframes wave {
   0%,
-  30%,
-  60%,
+  40%,
   100% {
     transform: rotate(0);
   }
-  10%,
-  45% {
-    transform: rotate(22deg);
+  8%,
+  24% {
+    transform: rotate(-12deg);
   }
-  20%,
-  52% {
-    transform: rotate(-7deg);
+  16%,
+  32% {
+    transform: rotate(11deg);
   }
 }
 @keyframes bob {
@@ -930,7 +1016,9 @@ body:has(dialog[open]) {
     left: 85%;
   }
   .foot .bubble {
-    left: 15%;
+    left: auto;
+    right: 0;
+    transform: rotate(-5deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -987,5 +1075,279 @@ body:has(dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   .tape button {
     display: none;
+  }
+}
+.king .head {
+  transform-origin: 110px 140px;
+  transform: translateY(var(--lift, 0px)) rotate(var(--lean, 0deg));
+  transition: transform 0.22s ease-out;
+}
+/* Normalized path lengths let the face and curl draw at different speeds. */
+.hero-king .head > .sketch-paper,
+.hero-king .fringe {
+  stroke-dasharray: 1;
+  animation: ink-in 0.4s steps(9, end) backwards;
+}
+.hero-king .fringe {
+  animation-duration: 0.22s;
+  animation-delay: 0.32s;
+}
+.hero-king .expression,
+.hero-king .outfit {
+  animation: ink-pop 0.24s 0.46s steps(4, end) backwards;
+  transform-origin: 110px 144px;
+}
+.hero-king .baseball-cap,
+.hero-king .beanie,
+.hero-king .headphones,
+.hero-king .floating-crown > g,
+.hero-king .baseline {
+  animation: show-ink 0.15s 0.63s steps(2, end) backwards;
+}
+.hero-king .king .figure {
+  animation: breathe 4s steps(7, end) infinite;
+  transform-origin: 50% 95%;
+}
+.king.dancing .figure {
+  animation: groove 0.45s steps(4, end) 4;
+  transform-origin: 50% 95%;
+}
+.king.dancing .feet {
+  transform-origin: 110px 201px;
+  animation: kick 0.45s steps(4, end) 4;
+}
+.king.dancing .ground {
+  transform-origin: 110px 248px;
+  animation: leap-shadow 0.45s steps(4, end) 4;
+}
+@keyframes leap-shadow {
+  50% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+}
+.king.sleeping .head {
+  transform: rotate(-9deg) translateY(5px);
+}
+.king-menu.bubble {
+  background: var(--panel);
+  color: var(--ink);
+  width: 215px;
+  max-width: none;
+  padding: 10px;
+  border-radius: 19px;
+  transform: rotate(-2deg);
+  left: 60%;
+  bottom: 96%;
+  text-align: left;
+  min-width: 0;
+  font:
+    650 14px "DM Sans Variable",
+    sans-serif;
+  box-shadow: none;
+}
+.king-menu div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 6px;
+}
+.king-menu .hand {
+  font-size: 23px;
+}
+.king-menu div button {
+  font-size: 23px;
+  width: 34px;
+}
+.king-menu > button,
+.king-menu > a {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px;
+  border-radius: 12px;
+}
+.king-menu > button:hover,
+.king-menu > a:hover {
+  background: var(--yellow);
+  color: #181820;
+}
+@keyframes ink-in {
+  from {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+@keyframes ink-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes show-ink {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.014) rotate(1deg);
+  }
+}
+@keyframes groove {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-14%) rotate(12deg);
+  }
+}
+@keyframes kick {
+  50% {
+    transform: rotate(-20deg);
+  }
+}
+@media (max-width: 850px) {
+  .hero-king .king-menu.bubble {
+    left: 25%;
+    bottom: 104%;
+    width: min(222px, 68vw);
+  }
+}
+
+.king-menu.bubble {
+  width: min(285px, 78vw);
+  padding: 10px;
+}
+.king-menu .hand {
+  flex: 1;
+  line-height: 1.05;
+  font-size: 22px;
+}
+.king-menu div {
+  min-height: 55px;
+}
+.king-menu div button {
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.king-menu > button,
+.king-menu > a {
+  padding: 8px 10px;
+}
+.king .bubble {
+  pointer-events: none;
+  width: max-content;
+  max-width: min(215px, 61vw);
+  font-size: 21px;
+}
+.king .thought {
+  border-radius: 50%;
+  padding: 17px 21px;
+  box-shadow: none;
+}
+.thought::before,
+.thought::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: 40%;
+  background: #fff;
+  border: 2px solid;
+  border-radius: 100%;
+  width: 14px;
+  height: 14px;
+}
+.thought::after {
+  width: 8px;
+  height: 8px;
+  bottom: -22px;
+  left: 34%;
+}
+.king.peeking .puppet {
+  transform-origin: 50% 98%;
+  animation: hide-and-peek 1.7s steps(6, end) both;
+}
+.king.peeking .figure {
+  animation: none;
+}
+@keyframes hide-and-peek {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  22%,
+  64% {
+    transform: translate(22%, 8%) rotate(12deg) scale(0.65);
+    clip-path: inset(0 0 51% 0);
+  }
+  82% {
+    transform: translateY(-5%) rotate(-5deg);
+  }
+}
+.puppet:is([data-mood="curious"], [data-mood="confused"], [data-mood="shy"])
+  .head {
+  rotate: -7deg;
+  transform-origin: 110px 140px;
+}
+.puppet:is([data-mood="sad"], [data-mood="bored"]) .head {
+  translate: 0 6px;
+}
+.puppet:is([data-mood="shocked"], [data-mood="excited"]) .head {
+  animation: surprise 0.48s steps(5, end);
+}
+.puppet[data-mood="dizzy"] .head,
+.puppet[data-mood="laughing"] .head {
+  transform-origin: 110px 145px;
+  animation: giggle 0.32s steps(4, end) 4;
+}
+@keyframes surprise {
+  40% {
+    translate: 0 -11px;
+  }
+}
+@keyframes giggle {
+  30% {
+    rotate: -6deg;
+  }
+  70% {
+    rotate: 6deg;
+  }
+}
+@media (max-width: 850px) {
+  .hero-king .king-menu.bubble {
+    width: min(275px, 78vw);
+    left: 18%;
+    bottom: 99%;
+  }
+  .hero-king .king .bubble {
+    left: 88%;
+  }
+}
+@media (max-width: 380px) {
+  .king-menu div {
+    min-height: 46px;
+  }
+  .king-menu .hand {
+    font-size: 19px;
+  }
+  .king-menu > button,
+  .king-menu > a {
+    padding: 7px 9px;
   }
 }

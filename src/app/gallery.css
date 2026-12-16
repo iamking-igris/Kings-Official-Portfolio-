@@ -129,28 +129,6 @@
 .directory h3 {
   margin-bottom: 0;
 }
-.city {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-}
-.house {
-  transition: transform 0.4s;
-  transform-origin: 50% 74%;
-}
-.exhibit:hover .house {
-  transform: translateY(-4px) scale(1.04);
-}
-.sample-switch {
-  position: absolute;
-  bottom: 6%;
-  box-shadow: 2px 3px #191820;
-}
-.exhibit .sample-switch svg {
-  width: 19px;
-}
 .richmirabel:before,
 .dameen:before {
   content: "";
@@ -380,10 +358,128 @@
   .choices button {
     min-height: 34px;
   }
-  .exhibit .sample-switch {
-    bottom: 3%;
-  }
+
   .kind {
     font-size: 12px;
+  }
+}
+.fan-demo {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-rows: auto 1fr auto;
+  background: linear-gradient(#d8f5f5, #fff4ca);
+  color: #0a3d3e;
+  font-size: 3.4cqw;
+}
+.demo-top,
+.demo-top strong,
+.tour-panel,
+.tour-panel span {
+  display: flex;
+  align-items: center;
+}
+.demo-top,
+.tour-panel {
+  justify-content: space-between;
+}
+.demo-top {
+  padding: 3cqw 5cqw 0;
+}
+.demo-top strong {
+  gap: 1.2cqw;
+  font: 800 4.4cqw var(--display);
+  letter-spacing: -0.05em;
+}
+.demo-top small {
+  font-size: max(11px, 2.5cqw);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.building {
+  align-self: stretch;
+  position: relative;
+}
+.building svg:first-child {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.fan-pin {
+  position: absolute;
+  left: 52%;
+  top: 3%;
+  width: 9cqw;
+  aspect-ratio: 1;
+  background: #005e53;
+  color: white;
+  border-radius: 50% 50% 50% 0;
+  box-shadow: -1px 3px 0 #003b37;
+  transform: rotate(-45deg);
+  animation: drop-pin 0.45s ease-out both;
+}
+.fan-pin svg:first-child {
+  transform: rotate(45deg) scale(0.63);
+}
+@keyframes drop-pin {
+  from {
+    translate: 0 -20px;
+    opacity: 0;
+  }
+  65% {
+    translate: 0 4px;
+  }
+}
+.townhouse {
+  transform-origin: 50% 90%;
+  transition: transform 0.55s cubic-bezier(0.2, 0.95, 0.42, 1.4);
+}
+.fan-demo:hover .townhouse {
+  transform: scale(1.045);
+}
+.tour-panel {
+  background: #fffef9;
+  border-top: 2px solid #143532;
+  padding: 3cqw 4cqw;
+  gap: 2cqw;
+  line-height: 1.32;
+}
+.tour-panel > div {
+  animation: slide 0.22s;
+}
+.tour-panel strong {
+  display: block;
+  font: 800 4.3cqw var(--display);
+  letter-spacing: -0.025em;
+}
+.tour-panel small,
+.tour-panel span {
+  font-size: max(11px, 2.65cqw);
+}
+.tour-panel small {
+  color: #006050;
+  font-weight: 750;
+}
+.exhibit .tour-panel button {
+  flex-shrink: 0;
+  padding: 2cqw 2.6cqw;
+  background: #005f52;
+  color: white;
+  border: none;
+  gap: 1cqw;
+  font-size: max(12px, 3cqw);
+}
+@container (max-width:380px) {
+  .tour-panel strong {
+    font-size: 14px;
+  }
+  .exhibit .tour-panel button {
+    max-width: 35%;
+    border-radius: 16px;
+    line-height: 1.1;
+  }
+  .tour-panel span {
+    display: none;
   }
 }

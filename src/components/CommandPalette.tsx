@@ -38,6 +38,10 @@ export function CommandPalette() {
       label: p.title,
       run: () => router.push("/work/" + p.slug),
     })),
+    {
+      label: "X and O with Little King · Tic-tac-toe",
+      run: () => router.push("/playground#xo"),
+    },
     { label: "Switch day / night", run: toggleNight },
     {
       label: "Surprise me",

@@ -6,6 +6,9 @@ import {
   Crown,
   Download,
   RefreshCw,
+  RotateCcw,
+  Shuffle,
+  Plus,
   Check,
   Star,
   Heart,
@@ -15,6 +18,17 @@ import {
 } from "lucide-react";
 import { projects } from "@/data/projects";
 import { Puppet } from "./King";
+import { Noughts } from "./Noughts";
+import { PixelStudio } from "./PixelStudio";
+import {
+  hoodies,
+  hats,
+  neckwear,
+  classic,
+  surprise,
+  type Outfit,
+} from "@/lib/wardrobe";
+import type { Cue, Line } from "@/lib/dialogue";
 import { useWorld } from "./World";
 
 const icons = [Crown, Star, Heart, Sun, Gamepad2, Send];
@@ -61,7 +75,7 @@ function Memory() {
     } else setPicks([...picks, i]);
   }
   return (
-    <section className="play-card">
+    <section id="match" className="play-card">
       <h2>Find the pairs.</h2>
       <p aria-live="polite">
         {won
@@ -103,15 +117,19 @@ function Memory() {
     </section>
   );
 }
-const colours = ["#3051eb", "#ad3c84", "#fb7348", "#148666", "#ffc527"];
 function Booth({ bonus }: { bonus: boolean }) {
-  const [hoodie, setHoodie] = useState(0);
-  const [shades, setShades] = useState(false);
-  const [hat, setHat] = useState(true);
+  const { outfit, dress, stamp, speak } = useWorld();
   const portrait = useRef<HTMLDivElement>(null);
-  const { stamp } = useWorld();
+  const [[mood, reply], setReply] = useState<Line>([
+    "happy",
+    "What should I wear today?",
+  ]);
+  function change(update: Partial<Outfit>, cue: Cue) {
+    dress(update);
+    setReply(speak(cue));
+  }
   function download() {
-    const svg = portrait.current?.querySelector("svg");
+    const svg = portrait.current?.querySelector(".puppet");
     if (!svg) return;
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.setAttribute("width", "660");
@@ -127,59 +145,131 @@ function Booth({ bonus }: { bonus: boolean }) {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     stamp("booth");
+    setReply(speak("sticker"));
   }
+  const items = [
+    ...hats.map((id) => ({
+      name: {
+        crown: "Crown",
+        cap: "Cap",
+        beanie: "Beanie",
+        headphones: "Headphones",
+      }[id],
+      checked: outfit.head === id,
+      toggle: (on: boolean) =>
+        change(
+          { head: on ? id : "none" },
+          on ? (id === "crown" ? "royal" : id) : "noHat",
+        ),
+    })),
+    ...neckwear.map((id) => ({
+      name: id === "bow" ? "Bow tie" : "Scarf",
+      checked: outfit.neck === id,
+      toggle: (on: boolean) =>
+        change({ neck: on ? id : "none" }, on ? id : "simplify"),
+    })),
+    ...(["glasses", "star", "trainers"] as const).map((id) => ({
+      name: { glasses: "Glasses", star: "Star pin", trainers: "Trainers" }[id],
+      checked: outfit[id],
+      toggle: (on: boolean) =>
+        change({ [id]: on }, on ? id : id === "glasses" ? "bare" : "simplify"),
+    })),
+  ];
   return (
-    <section className="play-card booth">
+    <section id="booth" className="play-card booth">
       <h2>Photo booth.</h2>
-      <p>Dress Little King for the occasion.</p>
-      <div ref={portrait}>
-        <Puppet color={colours[hoodie]} glasses={shades} crown={hat} />
+      <p>Your outfit follows Little King around the site.</p>
+      <div className="look-preview" ref={portrait}>
+        <Puppet
+          outfit={outfit}
+          mood={mood}
+          pose={mood === "excited" ? "cheer" : mood === "cool" ? "sit" : "wave"}
+        />
+        <p className="hand" role="status" aria-atomic="true">
+          {reply}
+        </p>
       </div>
-      <div className="swatches">
-        {colours.slice(0, bonus ? 5 : 4).map((c, i) => (
+      <div className="wardrobe">
+        <div className="style-row">
+          <h3>Hoodie</h3>
+          <span>{hoodies[outfit.hoodie][0]}</span>
+        </div>
+        <div className="swatches" role="group" aria-label="Hoodie colour">
+          {hoodies.map(([name, colour, cue], i) =>
+            i === 4 && !bonus ? null : (
+              <button
+                type="button"
+                key={name}
+                style={{ background: colour }}
+                title={name}
+                aria-label={name + " hoodie"}
+                aria-pressed={outfit.hoodie === i}
+                onClick={() => change({ hoodie: i }, cue)}
+              >
+                {outfit.hoodie === i && <Check size={19} strokeWidth={3} />}
+              </button>
+            ),
+          )}
+        </div>
+        <div className="style-row">
+          <h3>Accessories</h3>
           <button
-            style={{ background: c }}
-            key={c}
-            aria-label={
-              ["Blue", "Plum", "Orange", "Green", "Gold"][i] + " hoodie"
-            }
-            aria-pressed={hoodie === i}
-            onClick={() => setHoodie(i)}
+            type="button"
+            className="reset-look"
+            onClick={() => change(classic, "resetLook")}
           >
-            {hoodie === i && <Check />}
+            <RotateCcw size={14} />
+            Reset look
           </button>
-        ))}
+        </div>
+        <div
+          className="style-items"
+          role="group"
+          aria-label="Little King’s accessories"
+        >
+          {items.map(({ name, checked, toggle }) => (
+            <label key={name}>
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => toggle(e.target.checked)}
+              />
+              {checked ? (
+                <Check size={14} strokeWidth={3} aria-hidden />
+              ) : (
+                <Plus size={14} aria-hidden />
+              )}
+              {name}
+            </label>
+          ))}
+        </div>
       </div>
-      <div className="options">
-        <label>
-          <input
-            type="checkbox"
-            checked={shades}
-            onChange={(e) => setShades(e.target.checked)}
-          />{" "}
-          Glasses
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={hat}
-            onChange={(e) => setHat(e.target.checked)}
-          />{" "}
-          Crown
-        </label>
+      <div className="booth-actions">
+        <button
+          type="button"
+          className="btn paper"
+          onClick={() => change(surprise(outfit, bonus), "shuffleLook")}
+        >
+          <Shuffle size={17} />
+          Surprise me
+        </button>
+        <button type="button" onClick={download} className="btn dark">
+          <Download size={18} />
+          Save sticker
+        </button>
       </div>
-      <button onClick={download} className="btn dark">
-        <Download size={18} />
-        Save sticker
-      </button>
     </section>
   );
 }
 const badges = [
   ["hello", "First visit"],
   ["room", "Curious visitor"],
+  ["pixel", "Pixel’s friend"],
   ["night", "Night owl"],
+  ["dance", "Dance partner"],
+  ["artist", "Pixel artist"],
   ["game", "Match master"],
+  ["xo", "Beat Little King"],
   ["booth", "Sticker maker"],
   ["friendly", "Mascot whisperer"],
   ["plane", "Pilot"],
@@ -192,10 +282,19 @@ export function Playground() {
   const done = count === projects.length;
   return (
     <>
+      <nav className="games-nav" aria-label="Playground stations">
+        <a href="#xo">X and O</a>
+        <a href="#match">Memory</a>
+        <a href="#booth">Photo booth</a>
+        <a href="#studio">Pixel studio</a>
+        <a href="#passport">Passport · {count}/6</a>
+      </nav>
+      <Noughts />
       <div className="play-grid">
         <Memory />
         <Booth bonus={done} />
       </div>
+      <PixelStudio />
       <section id="passport" className="passport">
         <p className="hand">Souvenirs from around the site</p>
         <h2>Your passport.</h2>

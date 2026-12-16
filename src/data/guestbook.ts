@@ -1,3 +1,7 @@
-// Publish only notes explicitly approved by Michael. Never include private contact details.
-export const guestbook: { name: string; message: string; sticker: string }[] =
-  [];
+export const stickers = ["⭐", "👑", "🌻", "🚀", "🎨"];
+export type PublicNote = {
+  id: number;
+  name: string;
+  sticker: string;
+  message: string;
+};

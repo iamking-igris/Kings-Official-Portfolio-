@@ -15,6 +15,7 @@ export type Project = {
   source?: string;
   next?: string;
   notes?: string[];
+  contributions?: { pr: number; title: string; body: string }[];
 };
 export const projects: Project[] = [
   {
@@ -24,7 +25,8 @@ export const projects: Project[] = [
     role: "Product engineering · Full stack",
     status: "Live · In development",
     color: "#b9ddff",
-    summary: "A way to check out a student home before travelling across town.",
+    summary:
+      "Student housing, from a first look at a listing to an independent inspection report.",
     question: "Would you pay for a room you’ve only seen in photos?",
     decision:
       "I’m building the path from a listing to an inspection. Students can compare inspectors, agree on a fee and get a report. Landlords and agents manage the homes and arrange access.",
@@ -74,19 +76,37 @@ export const projects: Project[] = [
     status: "Contributions",
     color: "#d9c2ff",
     summary:
-      "Small details in chat and comments that change how a conversation feels.",
-    question: "Did they see my message? Who’s that reply for?",
+      "Messaging, shared form controls and short video conversations across Dameen’s web and mobile apps.",
+    question: "What makes a conversation feel natural on a screen?",
     decision:
-      "I contribute to Feranmi’s social platform. I worked on read receipts, scrolling to the newest message and the way comments behave under short videos called Peeks.",
+      "I contribute to Feranmi’s social platform, from chat interactions and shared React Native components to the API behind Peek comments.",
     challenge:
-      "A purple heart needs a bit of work behind it. A second tap or a network retry shouldn’t count a person twice. The database stores one like per comment and account.",
+      "Chat should stay at the newest message while you’re following a conversation. Scroll back to read an older one, though, and the app should let you stay there. I worked on the scroll behaviour and a shortcut back to the latest message.",
     result:
-      "My Peek pull request adds full timeline photos, purple hearts and replies. When someone removes a parent comment, the replies can still stand on their own.",
+      "My merged messaging work includes read receipts and improvements to comment and form interactions. The Peek changes are a separate pull request with new API routes and a database migration.",
     stack: ["React Native", "TypeScript", "Hono", "Cloudflare D1"],
-    source: "https://github.com/Bakareferanmi/dameeland/pull/25",
+    live: "https://dameen.app",
+    contributions: [
+      {
+        pr: 18,
+        title: "Messaging and read receipts",
+        body: "A single grey tick for sent messages and two blue ticks for seen messages, with more consistent alignment across screens.",
+      },
+      {
+        pr: 19,
+        title: "Forms and comments",
+        body: "Refined input focus, rounded outlines, comment actions and the composer in light and dark themes. This work also shipped in the messaging branch.",
+      },
+      {
+        pr: 25,
+        title: "Timeline photos and Peek",
+        body: "Proposed uncropped timeline photos, purple reactions and replies that survive a parent comment being deleted. A database constraint keeps repeat likes from inflating the count.",
+      },
+    ],
   },
   {
     slug: "teffach",
+    live: "https://teffach.vercel.app",
     title: "TEFFACH",
     category: "Fashion",
     role: "Design · Frontend",

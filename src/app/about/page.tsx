@@ -1,3 +1,5 @@
+import { PageKing } from "@/components/PageKing";
+import { Notebook } from "@/components/Notebook";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -15,9 +17,9 @@ export default function About() {
             <span className="accent">Anyanwu.</span>
           </h1>
           <p>
-            Most people call me King. I live in Lagos, I’m from Imo, and
-            somewhere between school and studying physics I started making
-            websites for people.
+            Most people call me King. I’m a software developer in Lagos with
+            roots in Imo. My week is a mix of physics revision, building student
+            tools and making websites for clients.
           </p>
           <div className="actions">
             <Link className="btn blue" href="/contact">
@@ -27,6 +29,7 @@ export default function About() {
               Visit my room
             </Link>
           </div>
+          <PageKing />
         </div>
         <figure>
           <Image
@@ -43,32 +46,8 @@ export default function About() {
           <figcaption className="hand">The other King.</figcaption>
         </figure>
       </section>
+      <Notebook />
       <section className="story">
-        <h2>My favourite part is when someone tries it.</h2>
-        <div>
-          <h3>Client work</h3>
-          <p>
-            For TEFFACH, the tricky part was getting ties and socks to look at
-            home in the same showroom. I spent a surprising amount of time
-            thinking about product photos.
-          </p>
-        </div>
-        <div>
-          <h3>Building for school</h3>
-          <p>
-            A teacher’s notes became the starting point for Richmirabel. When
-            I’m working on the physics section, I’m also one of the people who
-            could use it.
-          </p>
-        </div>
-        <div>
-          <h3>Working with others</h3>
-          <p>
-            On Dameen, I’ve worked on the tiny details people notice in everyday
-            conversations. On Fanecto, I’m figuring out how students and
-            landlords can coordinate an inspection.
-          </p>
-        </div>
         <div>
           <h3>My toolbox</h3>
           <p>

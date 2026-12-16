@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src",
-    "test:browser": "node scripts/browser.cjs"
+    "test:browser": "node scripts/browser.cjs",
+    "test:inbox": "node --import tsx --test scripts/inbox.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.2",
@@ -15,19 +16,23 @@
     "@fontsource/caveat": "5.3.1",
     "lucide-react": "1.92.0",
     "next": "15.5.31",
+    "pg": "8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/pg": "8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
     "playwright": "1.66.0",
     "tailwindcss": "^4",
+    "tsx": "4.23.16",
     "typescript": "^5"
   }
 }

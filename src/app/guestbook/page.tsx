@@ -1,5 +1,6 @@
+import { PageKing } from "@/components/PageKing";
 import { GuestForm } from "@/components/GuestForm";
-import { guestbook } from "@/data/guestbook";
+import { GuestWall } from "@/components/GuestWall";
 export const metadata = { title: "Guestbook" };
 export default function Guestbook() {
   return (
@@ -16,29 +17,11 @@ export default function Guestbook() {
             What made you smile? Leave a short note and pick a sticker. I read
             each message before it goes on the wall.
           </p>
+          <PageKing />
         </div>
         <GuestForm />
       </section>
-      <section className="wall">
-        <h2>The wall.</h2>
-        <div className="quotes">
-          <figure>
-            <blockquote>
-              Thanks for exploring my little corner of Lagos. Did you find the
-              light switch?
-            </blockquote>
-            <figcaption>♛ Michael • Host</figcaption>
-          </figure>
-          {guestbook.map((note, i) => (
-            <figure key={i}>
-              <blockquote>{note.message}</blockquote>
-              <figcaption>
-                {note.sticker} {note.name}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      <GuestWall />
     </main>
   );
 }

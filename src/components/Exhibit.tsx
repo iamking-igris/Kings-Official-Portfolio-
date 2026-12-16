@@ -7,62 +7,134 @@ import {
   ChevronRight,
   Heart,
   MapPin,
+  CalendarCheck,
+  Building2,
   ShieldCheck,
   PaintRoller,
 } from "lucide-react";
 import { Project } from "@/data/projects";
 import { Puppet } from "./King";
+import { PageKing } from "./PageKing";
+import { useWorld } from "./World";
+import { type Cue, type Line } from "@/lib/dialogue";
 
-function Fanecto() {
-  const [index, set] = useState(0);
+type Demo = { react: (cue: Cue) => void };
+
+const journey = [
+  {
+    title: "Find a home",
+    line: "Studio near campus",
+    meta: "Self-contained · 1 bath",
+    icon: MapPin,
+    action: "View inspection",
+  },
+  {
+    title: "Meet your inspector",
+    line: "Property visit",
+    meta: "Access confirmed",
+    icon: CalendarCheck,
+    action: "Open report",
+  },
+  {
+    title: "Read the report",
+    line: "Inspection complete",
+    meta: "Water, power & access checked",
+    icon: ShieldCheck,
+    action: "Start again",
+  },
+];
+function Fanecto({ react }: Demo) {
+  const [index, setIndex] = useState(0);
+  const step = journey[index];
+  const Icon = step.icon;
   return (
-    <>
-      <svg
-        className="city"
-        viewBox="0 0 500 320"
-        aria-hidden="true"
-        stroke="#172243"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      >
-        <circle cx="382" cy="74" r="44" fill="#ffdb56" stroke="none" />
-        <path fill="#fefefa" d="M40 67q-1-20 22-18 22-42 47 1 30-3 28 17Z" />
-        <path
-          fill="#86b6ef"
-          stroke="none"
-          d="M0 230V106h45v40h40V90h34v130H0M330 220v-92h50V90h40v52h30V80h50v150"
-        />
-        <path fill="#82ca9d" d="M-10 218Q160 177 510 215V330H-10Z" />
-        <g className="house">
-          <path fill="#fffcf1" d="M111 148 202 71H331L386 146V245H111Z" />
-          <path fill="#ffb474" d="M201 80 295 155V245H111V151Z" />
+    <div className="fan-demo">
+      <div className="demo-top">
+        <strong>
+          <Building2 size={18} />
+          Fanecto
+        </strong>
+        <small>Interactive demo</small>
+      </div>
+      <div className="building">
+        <svg
+          viewBox="0 0 500 196"
+          aria-hidden="true"
+          preserveAspectRatio="xMidYMax slice"
+        >
           <path
-            fill="#2b54d8"
-            d="M96 148 200 57H333L396 148H292L200 76 110 157Z"
+            d="M0 145V71h42v44h33V82h42v84h246V88h42V58h40v52h55v86H0Z"
+            fill="#bfdad4"
           />
-          <path fill="#264aae" d="M169 245V177Q201 141 233 177V245Z" />
+          <circle cx="390" cy="53" r="38" fill="#ffcf60" />
+          <path d="M-5 169Q162 139 509 167V200H-5" fill="#71bc96" />
+          <path d="M42 164v-39m392 54v-64" stroke="#123a40" strokeWidth="6" />
           <path
-            fill="#ffe278"
-            d="M313 172h53v39h-53ZM131 173h24v34h-24Zm117 0h24v34h-24Z"
+            d="M14 125Q48 45 67 126Q48 165 14 125M396 125Q430 2 474 120Q449 166 396 125"
+            fill="#008c73"
           />
-          <path d="M339 172v39m-26-20h53M142 173v34m118-34v34M105 245h290" />
-          <circle cx="217" cy="207" r="3" fill="white" />
-        </g>
-        <path d="M51 236v-86m400 86v-93" strokeWidth="8" />
-        <path
-          fill="#38946b"
-          d="M25 165Q40 45 72 129Q105 189 51 190Q23 186 25 165M420 157Q449 54 477 135Q503 197 449 192Q410 191 420 157"
-        />
-      </svg>
-      <button className="sample-switch" onClick={() => set((index + 1) % 3)}>
-        {index === 0 ? <MapPin /> : index === 1 ? <ShieldCheck /> : <Check />}
-        {["Find a home", "Book an inspection", "Read the report"][index]}
-        <ChevronRight />
-      </button>
-    </>
+          <g className="townhouse" strokeLinejoin="round">
+            <path d="M117 59 178 34H332L377 62V180H117Z" fill="#174447" />
+            <path d="M120 48H283V180H120Z" fill="#fff8e0" />
+            <path d="M283 48 368 69V180H283Z" fill="#c4dbcd" />
+            <path d="M110 44H284L382 67V75L284 56H110Z" fill="#093f46" />
+            {[0, 1].map((row) => (
+              <g key={row} transform={"translate(0 " + row * 62 + ")"}>
+                {[0, 1, 2].map((col) => (
+                  <g key={col} transform={"translate(" + col * 48 + " 0)"}>
+                    <path
+                      d="M135 65H174V102H135Z"
+                      fill={index === 2 ? "#ffca53" : "#37737a"}
+                    />
+                    <path d="m135 99 30-34h9v9l-23 28Z" fill="#ffffff33" />
+                    <path
+                      d="M154 65V102M135 85H174"
+                      stroke="#fff"
+                      strokeWidth="2"
+                    />
+                  </g>
+                ))}
+                <path d="M302 75 350 86V112L302 106Z" fill="#32646d" />
+                <path d="M326 81V109" stroke="#e0ecde" strokeWidth="3" />
+              </g>
+            ))}
+            <path d="M110 105H284L382 117V127L284 115H110Z" fill="#007866" />
+            <path d="M183 123H219V181H183Z" fill="#f38459" />
+            <circle cx="211" cy="151" r="2.5" fill="#fff" />
+            <path d="M97 181H388" stroke="#275453" strokeWidth="6" />
+          </g>
+        </svg>
+        <div key={index} className="fan-pin">
+          <Icon />
+        </div>
+      </div>
+      <div className="tour-panel">
+        <div aria-live="polite" key={step.title}>
+          <small>
+            {index + 1}/3 · {step.title}
+          </small>
+          <strong>{step.line}</strong>
+          <span>
+            {index === 2 && <Check size={14} />}
+            {step.meta}
+          </span>
+        </div>
+        <button
+          onClick={() => {
+            setIndex((index + 1) % journey.length);
+            react(
+              index === 0 ? "inspected" : index === 1 ? "report" : "fanTour",
+            );
+          }}
+        >
+          {step.action}
+          <ChevronRight size={16} />
+        </button>
+      </div>
+    </div>
   );
 }
-function Richmirabel() {
+function Richmirabel({ react }: Demo) {
   const [choice, set] = useState("");
   return (
     <div className="quiz">
@@ -73,7 +145,14 @@ function Richmirabel() {
       <p>12 metres in 3 seconds. Average speed?</p>
       <div className="choices">
         {["3", "4", "9"].map((n) => (
-          <button key={n} aria-pressed={choice === n} onClick={() => set(n)}>
+          <button
+            key={n}
+            aria-pressed={choice === n}
+            onClick={() => {
+              set(n);
+              react(n === "4" ? "correct" : "retry");
+            }}
+          >
             {n} m/s
           </button>
         ))}
@@ -88,14 +167,15 @@ function Richmirabel() {
     </div>
   );
 }
-function Dameen() {
+function Dameen({ react }: Demo) {
+  const { outfit } = useWorld();
   const [liked, setLiked] = useState(false);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   return (
     <div className="chat">
       <div className="line">
-        <Puppet color="#9c70ed" />
+        <Puppet outfit={outfit} />
         <div>
           <b>Little King</b>
           <p>Who found the secret room?</p>
@@ -105,7 +185,10 @@ function Dameen() {
         <button
           aria-label="Like demo comment"
           aria-pressed={liked}
-          onClick={() => setLiked(!liked)}
+          onClick={() => {
+            setLiked(!liked);
+            react(liked ? "dameTour" : "liked");
+          }}
         >
           <Heart size={21} fill={liked ? "currentColor" : "none"} />
           {liked ? 1 : 0}
@@ -121,6 +204,7 @@ function Dameen() {
             const data = new FormData(e.currentTarget);
             setMessage(String(data.get("reply")).trim());
             setOpen(false);
+            react("replied");
           }}
         >
           <input
@@ -137,17 +221,18 @@ function Dameen() {
     </div>
   );
 }
-function Clothes({ ties }: { ties: boolean }) {
+function Clothes({ ties, react }: Demo & { ties: boolean }) {
   const [page, setPage] = useState(0);
+  function turn(delta: number) {
+    setPage((page + delta) % 3);
+    react(ties ? "tieLook" : "jacketLook");
+  }
   const tones = ties
     ? ["#821c3b", "#22316a", "#1a5543"]
     : ["#46372b", "#e06036", "#34637b"];
   return (
     <div className={"collection" + (ties ? " ties" : "")}>
-      <button
-        aria-label="Previous look"
-        onClick={() => setPage((page + 2) % 3)}
-      >
+      <button aria-label="Previous look" onClick={() => turn(2)}>
         <ChevronLeft />
       </button>
       <div>
@@ -196,13 +281,13 @@ function Clothes({ ties }: { ties: boolean }) {
           {ties ? "TEFFACH" : "ATELIER LAGOS"} &nbsp; 0{page + 1}
         </span>
       </div>
-      <button aria-label="Next look" onClick={() => setPage((page + 1) % 3)}>
+      <button aria-label="Next look" onClick={() => turn(1)}>
         <ChevronRight />
       </button>
     </div>
   );
 }
-function Modeals() {
+function Modeals({ react }: Demo) {
   const [paint, setPaint] = useState(58);
   return (
     <div className="paint">
@@ -216,31 +301,54 @@ function Modeals() {
           min="0"
           max="100"
           value={paint}
-          onChange={(e) => setPaint(+e.target.value)}
+          onChange={(e) => {
+            const value = +e.target.value;
+            setPaint(value);
+            if (value === 100 || value === 0) react("painted");
+          }}
         />
       </label>
     </div>
   );
 }
-export function Exhibit({ project: p }: { project: Project }) {
+export function Exhibit({
+  project: p,
+  guided = false,
+}: {
+  project: Project;
+  guided?: boolean;
+}) {
+  const { speak } = useWorld();
+  const [reaction, setReaction] = useState<Line>();
+  function react(cue: Cue) {
+    if (guided) setReaction(speak(cue));
+  }
   return (
-    <div
-      className={"exhibit " + p.slug}
-      style={{ background: p.color }}
-      role="group"
-      aria-label={p.title + " interactive illustration"}
-    >
-      {p.slug === "fanecto" ? (
-        <Fanecto />
-      ) : p.slug === "richmirabel" ? (
-        <Richmirabel />
-      ) : p.slug === "dameen" ? (
-        <Dameen />
-      ) : p.slug === "modeals" ? (
-        <Modeals />
-      ) : (
-        <Clothes ties={p.slug === "teffach"} />
+    <>
+      <div
+        className={"exhibit " + p.slug}
+        style={{ background: p.color }}
+        role="group"
+        aria-label={p.title + " interactive illustration"}
+      >
+        {p.slug === "fanecto" ? (
+          <Fanecto react={react} />
+        ) : p.slug === "richmirabel" ? (
+          <Richmirabel react={react} />
+        ) : p.slug === "dameen" ? (
+          <Dameen react={react} />
+        ) : p.slug === "modeals" ? (
+          <Modeals react={react} />
+        ) : (
+          <Clothes react={react} ties={p.slug === "teffach"} />
+        )}
+      </div>
+      {guided && (
+        <PageKing
+          reaction={reaction}
+          clearReaction={() => setReaction(undefined)}
+        />
       )}
-    </div>
+    </>
   );
 }
