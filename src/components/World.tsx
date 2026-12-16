@@ -9,8 +9,8 @@ import {
 import { createVoice } from "@/lib/dialogue";
 import { usePathname } from "next/navigation";
 
-export const colours = ["#3051eb", "#ad3c84", "#fb7348", "#148666", "#ffc527"];
-type Outfit = { hoodie: number; glasses: boolean; crown: boolean };
+import { classic, readOutfit, type Outfit } from "@/lib/wardrobe";
+import { projects } from "@/data/projects";
 type State = {
   outfit: Outfit;
   dress: (choice: Partial<Outfit>) => void;
@@ -35,11 +35,7 @@ export function World({ children }: { children: React.ReactNode }) {
   const [night, setNight] = useState(false);
   const [idle, setIdle] = useState(false);
   const [stamps, setStamps] = useState<string[]>([]);
-  const [outfit, setOutfit] = useState<Outfit>({
-    hoodie: 0,
-    glasses: false,
-    crown: true,
-  });
+  const [outfit, setOutfit] = useState<Outfit>(classic);
   function dress(change: Partial<Outfit>) {
     setOutfit((o) => ({ ...o, ...change }));
   }
@@ -51,17 +47,19 @@ export function World({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setNight(document.documentElement.dataset.night === "true");
     try {
-      const look = JSON.parse(localStorage.getItem("ma-outfit") || "null");
-      if (look && Number.isInteger(look.hoodie) && colours[look.hoodie])
-        setOutfit({
-          hoodie: look.hoodie,
-          glasses: look.glasses === true,
-          crown: look.crown !== false,
-        });
       const saved = JSON.parse(localStorage.getItem("ma-passport") || "[]");
-      setReturning(Array.isArray(saved) && saved.includes("hello"));
-      if (Array.isArray(saved))
-        setStamps(saved.filter((s) => typeof s === "string"));
+      const badges: string[] = Array.isArray(saved)
+        ? saved.filter((s) => typeof s === "string")
+        : [];
+      setReturning(badges.includes("hello"));
+      setStamps(badges);
+      const look = JSON.parse(localStorage.getItem("ma-outfit") || "null");
+      setOutfit(
+        readOutfit(
+          look,
+          projects.every((p) => badges.includes(p.slug)),
+        ),
+      );
     } catch {}
     setReady(true);
   }, []);

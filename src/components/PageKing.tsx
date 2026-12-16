@@ -5,9 +5,9 @@ import Link from "next/link";
 import { ArrowUpRight, Shuffle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { projects, type Project } from "@/data/projects";
-import { dialogue, pageCue, type Line } from "@/lib/dialogue";
+import { dialogue, jobPitch, pageCue, type Line } from "@/lib/dialogue";
 import { Puppet } from "./KingArtwork";
-import { colours, useWorld } from "./World";
+import { useWorld } from "./World";
 
 export function PageKing({
   reaction,
@@ -18,12 +18,14 @@ export function PageKing({
 }) {
   const { outfit, speak, stamps } = useWorld();
   const topic = pageCue(usePathname());
-  const [line, setLine] = useState<Line>(dialogue[topic][0]);
+  const [line, setLine] = useState<Line>(
+    topic === "postcard" ? jobPitch : dialogue[topic][0],
+  );
   const [pick, setPick] = useState<Project>();
   const [mood, text] = reaction ?? line;
 
   useEffect(() => {
-    setLine(speak(topic));
+    setLine(topic === "postcard" ? jobPitch : speak(topic));
   }, [speak, topic]);
 
   function another() {
@@ -48,9 +50,7 @@ export function PageKing({
         aria-label="Talk to Little King about this page"
       >
         <Puppet
-          color={colours[outfit.hoodie]}
-          glasses={outfit.glasses}
-          crown={outfit.crown}
+          outfit={outfit}
           mood={mood}
           pose={
             mood === "excited" || mood === "laughing"

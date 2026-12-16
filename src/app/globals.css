@@ -1097,6 +1097,9 @@ body:has(dialog[open]) {
   animation: ink-pop 0.24s 0.46s steps(4, end) backwards;
   transform-origin: 110px 144px;
 }
+.hero-king .baseball-cap,
+.hero-king .beanie,
+.hero-king .headphones,
 .hero-king .floating-crown > g,
 .hero-king .baseline {
   animation: show-ink 0.15s 0.63s steps(2, end) backwards;

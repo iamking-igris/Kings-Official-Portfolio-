@@ -9,8 +9,9 @@ import {
   result,
   updateGame,
 } from "@/lib/noughts";
+import { hoodies } from "@/lib/wardrobe";
 import { Puppet } from "./KingArtwork";
-import { colours, useWorld } from "./World";
+import { useWorld } from "./World";
 
 const ring =
   "M12 -25C-5 -35 -28 -21 -27 3C-26 33 9 38 24 15C33 -1 27 -18 12 -25Z";
@@ -30,7 +31,7 @@ const y = (cell: number) => 50 + Math.floor(cell / 3) * 100;
 
 function Drawing({ cell, finish }: { cell: number; finish: () => void }) {
   const { outfit } = useWorld();
-  const hoodie = colours[outfit.hoodie];
+  const hoodie = hoodies[outfit.hoodie][1];
   const side = cell % 3 === 2 ? -1 : 1;
   const stroke = useRef<SVGPathElement>(null);
   const pencil = useRef<SVGGElement>(null);
@@ -98,9 +99,7 @@ function Drawing({ cell, finish }: { cell: number; finish: () => void }) {
               mood="focused"
               pose="sit"
               drawingArm={side === 1 ? "left" : "right"}
-              color={hoodie}
-              glasses={outfit.glasses}
-              crown={outfit.crown}
+              outfit={outfit}
             />
           </svg>
         </g>
@@ -210,9 +209,7 @@ export function Noughts() {
               pose={
                 winner === "O" ? "cheer" : pending || winner ? "sit" : "wave"
               }
-              color={colours[outfit.hoodie]}
-              glasses={outfit.glasses}
-              crown={outfit.crown}
+              outfit={outfit}
             />
           )}
         </div>

@@ -35,6 +35,12 @@ const assert = require("node:assert/strict");
       assert.ok(width <= w, path + " overflowed at " + w + "px");
     };
     await go("/", 390);
+    const homepageLine = () => p.locator(".king-menu .hand").innerText();
+    await p.locator(".hero-king .king").click();
+    assert.match(await homepageLine(), /Little King/);
+    await btn("Say something else").click();
+    assert.match(await homepageLine(), /Michael/);
+    await p.keyboard.press("Escape");
     await btn("Open menu").click();
     await p.locator('dialog[open] a[href="/about"]').click();
     await p.waitForURL("**/about");
@@ -109,6 +115,9 @@ const assert = require("node:assert/strict");
     await p.locator(".pin").nth(6).click();
     await p.locator(".pin").nth(3).click();
     await p.waitForURL("**/contact");
+    assert.match(await note(), /finally get Michael a job/);
+    await btn("Another line from Little King").click();
+    assert.doesNotMatch(await note(), /finally get Michael a job/);
     await p
       .locator('.channels a[href="https://wa.me/2348147648714"]')
       .waitFor();
@@ -191,22 +200,69 @@ const assert = require("node:assert/strict");
     }
     await go("/playground", 320);
     assert.equal(await p.locator(".earned").count(), 6);
+    const accessory = (name) => p.getByRole("checkbox", { name, exact: true });
+    const reply = () => p.locator(".look-preview p").innerText();
+    await btn("Surprise me").click();
+    assert.equal(
+      await btn("Blue hoodie").getAttribute("aria-pressed"),
+      "false",
+    );
+    await btn("Reset look").click();
+    assert.equal(await btn("Blue hoodie").getAttribute("aria-pressed"), "true");
+    for (const name of [
+      "Beanie",
+      "Cap",
+      "Headphones",
+      "Scarf",
+      "Bow tie",
+      "Glasses",
+      "Star pin",
+      "Trainers",
+    ]) {
+      const before = await reply();
+      await accessory(name).check();
+      assert.notEqual(await reply(), before);
+    }
+    assert.ok(!(await accessory("Scarf").isChecked()));
+    assert.ok(!(await accessory("Cap").isChecked()));
+    assert.ok(!(await accessory("Crown").isChecked()));
     await btn("Gold hoodie").click();
-    const save = p.waitForEvent("download");
-    await btn("Save sticker").click();
-    const sticker = await save;
-    const file = await sticker.path();
-    const svg = require("fs").readFileSync(file, "utf8");
-    assert.ok(svg.includes("#ffc527"));
-    // The standalone sticker needs one visible outline per pair without site CSS.
-    const stickerFrames = await p.evaluate((source) => {
-      const doc = new DOMParser().parseFromString(source, "image/svg+xml");
-      return [...doc.querySelectorAll(".pen-a, .pen-b")].map(
-        (el) => el.getAttribute("opacity") ?? "1",
+    async function checkSticker(crowned) {
+      // Face and fringe each use two outlines, as do the crown and any raised hands.
+      const hands = await p.locator(".booth .arm").count();
+      const save = p.waitForEvent("download");
+      await btn("Save sticker").click();
+      const svg = require("fs").readFileSync(await (await save).path(), "utf8");
+      assert.ok(svg.includes("#ffc527"));
+      assert.equal(svg.includes('class="floating-crown"'), crowned);
+      const stickerFrames = await p.evaluate((source) => {
+        const doc = new DOMParser().parseFromString(source, "image/svg+xml");
+        return [...doc.querySelectorAll(".pen-a, .pen-b")].map(
+          (el) => el.getAttribute("opacity") ?? "1",
+        );
+      }, svg);
+      assert.equal(stickerFrames.length, 2 * (2 + hands + Number(crowned)));
+      assert.ok(
+        stickerFrames.every((alpha, i) => alpha === (i % 2 ? "0" : "1")),
       );
-    }, svg);
-    assert.ok(stickerFrames.length >= 8);
-    assert.ok(stickerFrames.every((alpha, i) => alpha === (i % 2 ? "0" : "1")));
+      return svg;
+    }
+    const svg = await checkSticker(false);
+    for (const mark of ["headphones", "bow-tie", "star-pin", "trainer"])
+      assert.ok(svg.includes('class="' + mark + '"'), mark);
+    await go("/room", 375);
+    await p.locator(".room-king .headphones").waitFor();
+    assert.equal(await btn("Crown Pixel").count(), 0);
+    await go("/playground", 320);
+    await p.locator(".booth .headphones").waitFor();
+    await p.locator(".xo .star-pin").first().waitFor();
+    await accessory("Glasses").uncheck();
+    await accessory("Crown").check();
+    assert.equal(await p.locator(".booth .headphones").count(), 0);
+    console.log(
+      "Accessories, dressing dialogue, saved outfit, room, game and sticker OK",
+    );
+    await checkSticker(true);
     await p.getByLabel("Crown", { exact: true }).uncheck();
     assert.equal(await p.locator(".booth .floating-crown").count(), 0);
     await p.getByLabel("Crown", { exact: true }).check();
@@ -244,10 +300,13 @@ const assert = require("node:assert/strict");
     await p.locator(".hero-king .king").click();
     await p.locator(".hero-king .bubble").waitFor();
     assert.equal(await king.locator(".arm").count(), 2);
+    assert.match(await homepageLine(), /Little King/);
     const replies = new Set();
     for (let i = 0; i < 12; i++) {
       await btn("Say something else").click();
-      replies.add(await p.locator(".king-menu .hand").innerText());
+      const message = await homepageLine();
+      if (i === 0) assert.match(message, /Michael/);
+      replies.add(message);
     }
     assert.equal(replies.size, 12);
     for (let i = 0; i < 5; i++) await king.click();

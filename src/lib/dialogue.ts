@@ -187,6 +187,10 @@ export const dialogue = {
     ["excited", "Let’s try a new outfit!"],
   ],
   postcard: [
+    ["sly", "I’m Michael’s smallest reference. Ask me anything."],
+    ["proud", "I’d hire Michael. He gave me a whole room."],
+    ["excited", "Is this a project brief? I’ll get my bow tie."],
+    ["innocent", "I told Michael I’d handle recruitment."],
     ["happy", "A simple hello works too."],
     ["curious", "What are you building, and who’s it for? Start there."],
     ["focused", "A deadline in mind? That’s useful to include."],
@@ -261,8 +265,137 @@ export const dialogue = {
     ["excited", "Race you there!"],
     ["cool", "Good spot. I can see the whole room."],
   ],
+  welcome: [
+    ["happy", "Welcome! I’m Little King."],
+    ["proud", "I’m Little King. Welcome in!"],
+    ["excited", "Welcome! Little King here."],
+    ["shy", "Hi, I’m Little King. Welcome!"],
+    ["cool", "Welcome! I’m Little King, your guide."],
+  ],
+  introduce: [
+    ["proud", "Michael built this place. I’ll show you around."],
+    ["happy", "This is Michael’s portfolio. I’m your guide."],
+    ["sly", "Michael writes the code. I test the buttons."],
+    ["excited", "Michael builds apps in Lagos. Want a tour?"],
+    ["curious", "Want to see what Michael’s been building?"],
+  ],
+  cap: [
+    ["cool", "The crown’s on my cap. Look closely."],
+    ["sly", "I call this casual royalty."],
+    ["proud", "A little shade for a Lagos afternoon."],
+    ["excited", "Now I’m ready for the team photo."],
+  ],
+  beanie: [
+    ["happy", "It’s like a hug for my head."],
+    ["laughing", "The pom-pom has its own dance moves."],
+    ["innocent", "No one has to know about my hair."],
+    ["shy", "Is it too warm in Lagos for this?"],
+  ],
+  headphones: [
+    ["focused", "These are my coding headphones."],
+    ["sly", "I can still hear the snack cupboard."],
+    ["cool", "My playlist is mostly keyboard clicks."],
+    ["laughing", "Pixel thinks these are extra ears."],
+  ],
+  royal: [
+    ["proud", "Back in office."],
+    ["happy", "Ah, there’s my crown."],
+    ["suspicious", "Has Pixel been wearing this again?"],
+    ["cool", "A perfect fit, as usual."],
+  ],
+  noHat: [
+    ["shy", "How’s my hair?"],
+    ["curious", "Do I look shorter now?"],
+    ["happy", "Finally, a breeze!"],
+  ],
+  scarf: [
+    ["sleepy", "Emergency nap blanket."],
+    ["happy", "A little green goes a long way."],
+    ["suspicious", "Pixel, that fringe is off limits."],
+    ["proud", "I tied it myself. Eventually."],
+  ],
+  bow: [
+    ["excited", "Is Michael taking me to an interview?"],
+    ["proud", "Ready to meet the client."],
+    ["cool", "A tiny nod to TEFFACH."],
+    ["shy", "Is my bow straight?"],
+  ],
+  star: [
+    ["excited", "My very own shooting star!"],
+    ["proud", "Employee of the month. Again."],
+    ["innocent", "I awarded this to myself."],
+    ["happy", "A little sunshine on my hoodie."],
+  ],
+  trainers: [
+    ["excited", "Race you to the window!"],
+    ["cool", "New shoes. Same dance moves."],
+    ["sly", "Now you’ll have to catch me."],
+    ["happy", "The red ones! Good choice."],
+  ],
+  simplify: [
+    ["cool", "Keeping it simple."],
+    ["happy", "A bit more room to move."],
+    ["thinking", "What should we try next?"],
+    ["proud", "The hoodie can take it from here."],
+  ],
+  blueLook: [
+    ["happy", "Back to my favourite blue."],
+    ["proud", "That’s my signature colour."],
+    ["sly", "Matches Michael’s name on the homepage."],
+  ],
+  plumLook: [
+    ["shy", "Plum suits me, right?"],
+    ["happy", "This one makes the gold pop."],
+    ["cool", "Plum for the premiere."],
+  ],
+  greenLook: [
+    ["happy", "I match the plant in my room."],
+    ["sly", "Perfect camouflage for the garden."],
+    ["proud", "Green gets my vote."],
+  ],
+  orangeLook: [
+    ["excited", "Sunset in Lagos!"],
+    ["laughing", "Pixel thinks I’m a tangerine."],
+    ["happy", "A little burst of orange."],
+  ],
+  goldLook: [
+    ["proud", "Six crowns. You earned this one."],
+    ["excited", "The golden hoodie! We did it!"],
+    ["cool", "That’s the full passport look."],
+  ],
+  lilacLook: [
+    ["happy", "Lilac feels like Sunday morning."],
+    ["shy", "Soft purple. I like it."],
+    ["cool", "Straight out of a pastel sketchbook."],
+  ],
+  midnightLook: [
+    ["focused", "Night shift uniform."],
+    ["sly", "Perfect for sneaking past Pixel."],
+    ["cool", "Midnight, even at noon."],
+  ],
+  cherryLook: [
+    ["excited", "Cherry red! You can’t miss me."],
+    ["proud", "Red carpet ready."],
+    ["sly", "I’m the cherry on top."],
+  ],
+  shuffleLook: [
+    ["shocked", "Oh! I didn’t see this coming."],
+    ["sly", "Did Pixel pick this one?"],
+    ["excited", "Where’s the runway?"],
+    ["thinking", "Let me get a second opinion."],
+  ],
+  resetLook: [
+    ["happy", "Hello again, old faithful."],
+    ["proud", "The original Little King."],
+    ["cool", "Blue hoodie. Gold crown. Classic."],
+  ],
+  sticker: [
+    ["happy", "One tiny King to go."],
+    ["proud", "That’s my good side."],
+    ["sly", "Autographs after the show."],
+  ],
   hello: [
-    ["happy", "Hey! I’m Little King."],
+    ["happy", "How’s the tour going?"],
     ["proud", "Michael built this. I supervise."],
     ["shy", "Oh! You spotted me."],
     ["sly", "Here for the crown?"],
@@ -750,6 +883,11 @@ export const dialogue = {
 } as const satisfies Record<string, readonly Line[]>;
 
 export type Cue = keyof typeof dialogue;
+
+export const jobPitch: Line = [
+  "excited",
+  "Is this the part where I finally get Michael a job?",
+];
 
 const routes: Record<string, Cue> = {
   "/": "hello",

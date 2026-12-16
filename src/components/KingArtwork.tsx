@@ -1,3 +1,4 @@
+import { hoodies, type Outfit } from "@/lib/wardrobe";
 import type { Mood } from "@/lib/dialogue";
 const paper = "#fff9ed";
 const ink = "currentColor";
@@ -88,7 +89,9 @@ function Hoodie({ color }: { color: string }) {
       <path d="M91 155L89 166M132 154L134 164" strokeWidth="3.6" />
       <path
         d="M95 194L98 178L105 190L114 177L115 193M105 195L122 176L129 193M115 188L126 187"
-        stroke={color === "#ffc527" ? "#191921" : "#fff9ed"}
+        stroke={
+          color === "#ffc527" || color === "#b698fa" ? "#191921" : "#fff9ed"
+        }
         strokeWidth="3.4"
       />
     </g>
@@ -196,15 +199,145 @@ function Face({ glasses, mood }: { glasses: boolean; mood: Mood }) {
   );
 }
 
-function Head({
-  glasses,
-  mood,
-  crown,
-}: {
-  glasses: boolean;
-  mood: Mood;
-  crown: boolean;
-}) {
+function Headwear({ head }: { head: Outfit["head"] }) {
+  if (head === "cap")
+    return (
+      <g className="baseball-cap" strokeWidth="4.4">
+        <path fill="#2452cb" d="M52 73Q54 25 109 25Q155 24 169 69L113 63Z" />
+        <path stroke="#122565" strokeWidth="3" d="M112 26Q133 34 134 62" />
+        <path fill="#ffca41" d="M104 26Q103 17 111 18Q121 19 119 26Z" />
+        <path
+          fill="#ffca41"
+          stroke="#151624"
+          strokeWidth="2.5"
+          d="M84 53L81 41L90 46L95 36L102 46L110 40L107 53Z"
+        />
+        <path
+          fill="#4684ff"
+          d="M51 68Q94 54 166 65Q185 66 192 77Q197 86 176 83Q96 69 51 75Z"
+        />
+        <path
+          stroke="#f9eab6"
+          strokeWidth="2.5"
+          d="M134 67L151 69M160 70L168 71"
+        />
+      </g>
+    );
+  if (head === "beanie")
+    return (
+      <g className="beanie" strokeWidth="4.4">
+        <path fill="#ef624b" d="M55 67Q54 28 103 23Q151 20 166 62Z" />
+        <path
+          stroke="#962e35"
+          strokeWidth="3"
+          d="M83 53Q84 37 97 28M115 27Q130 36 131 54M109 30L108 49"
+        />
+        <path
+          fill="#fff0c8"
+          d="M93 23Q85 15 94 12Q95 4 103 8Q111 3 115 12Q125 12 119 21Q119 29 111 26Q104 32 101 25Q92 29 93 23Z"
+        />
+        <path
+          fill="#ff8164"
+          d="M48 63Q49 56 58 55Q101 47 161 54Q172 55 171 69Q170 78 162 75Q107 68 57 77Q47 78 48 63Z"
+        />
+        <path
+          strokeWidth="2.6"
+          d="M62 61L64 70M72 59L73 68M147 59L147 68M157 61L157 69"
+        />
+        <path
+          fill="#fff1cd"
+          strokeWidth="2.6"
+          d="M94 54L118 54L118 69L94 70Z"
+        />
+        <path strokeWidth="2.4" d="M100 65L103 59L107 64L111 58L113 65" />
+      </g>
+    );
+  if (head === "headphones")
+    return (
+      <g className="headphones" strokeWidth="4">
+        <path strokeWidth="13" d="M40 98C33 3 185 7 181 97" />
+        <path stroke="#ffc438" strokeWidth="5" d="M40 98C33 3 185 7 181 97" />
+        {[false, true].map((right) => (
+          <g key={String(right)} transform={right ? mirror : undefined}>
+            <path fill="#7763c9" d="M52 78Q35 78 31 90L29 106Q30 121 49 121Z" />
+            <path
+              fill="#302957"
+              d="M47 81Q47 74 55 75Q63 74 62 87L61 115Q61 126 51 125Q43 125 44 115Z"
+            />
+            <path stroke="#fff0c8" strokeWidth="3" d="M38 92L37 101" />
+          </g>
+        ))}
+      </g>
+    );
+  return null;
+}
+
+function Details({ outfit }: { outfit: Outfit }) {
+  return (
+    <g strokeWidth="3.6">
+      {outfit.neck === "bow" && (
+        <g className="bow-tie" fill="#ef425e">
+          <path d="M108 155Q82 136 82 152L83 164Q83 176 108 162Q136 177 137 164L137 151Q136 137 108 155Z" />
+          <path
+            fill="#ff9966"
+            d="M103 156Q102 150 113 151Q119 152 116 163Q112 168 104 164Z"
+          />
+          <path strokeWidth="2.4" d="M97 158L101 159M120 158L125 157" />
+        </g>
+      )}
+      {outfit.neck === "scarf" && (
+        <g className="scarf" fill="#16957b">
+          <path d="M121 155Q142 166 141 193L158 191Q155 162 136 151Z" />
+          <path d="M77 145Q107 154 139 143Q149 141 148 154Q147 164 112 165Q74 166 71 155Q69 147 77 145Z" />
+          <path
+            d="M84 150L83 158M93 153L92 160M135 150L137 157M142 180L151 178M144 186L153 184"
+            stroke="#ffea9b"
+            strokeWidth="4"
+          />
+          <path
+            d="M143 194L143 200M149 193L150 198M155 193L157 198"
+            strokeWidth="3"
+          />
+        </g>
+      )}
+      {outfit.star && (
+        <path
+          className="star-pin"
+          fill="#ffda3a"
+          strokeWidth="2.8"
+          d="M83 170L87 177L95 177L89 184L90 192L82 188L75 192L76 184L70 178L79 177Z"
+        />
+      )}
+    </g>
+  );
+}
+
+function Trainer({ right = false }: { right?: boolean }) {
+  return (
+    <g
+      className="trainer"
+      transform={right ? mirror : undefined}
+      strokeWidth="3.4"
+    >
+      <path
+        fill="#f75748"
+        d="M61 239Q63 233 72 233L80 225Q86 229 94 225L96 243L63 244Z"
+      />
+      <path
+        fill="#fff7da"
+        d="M60 239Q71 235 76 241L97 239L97 247Q78 249 60 247Z"
+      />
+      <path
+        stroke="#fff7da"
+        strokeWidth="2.6"
+        d="M77 231L80 235M82 230L85 233"
+      />
+    </g>
+  );
+}
+
+function Head({ outfit, mood }: { outfit: Outfit; mood: Mood }) {
+  const { head, glasses } = outfit;
   return (
     <g className="head">
       <g className="sketch-paper" fill={paper}>
@@ -220,7 +353,8 @@ function Head({
         />
       </g>
       <Face glasses={glasses} mood={mood} />
-      {crown && (
+      <Headwear head={head} />
+      {head === "crown" && (
         <g className="floating-crown">
           <g transform="translate(50 9) rotate(-12 30 19) scale(.49)">
             <CrownMark />
@@ -237,22 +371,19 @@ function Head({
 }
 
 export function Puppet({
-  color = "#3051eb",
-  glasses = false,
+  outfit,
   sleep = false,
   pose = "wave",
   drawingArm,
   mood,
-  crown = true,
 }: {
-  color?: string;
-  glasses?: boolean;
+  outfit: Outfit;
   sleep?: boolean;
   pose?: "wave" | "sit" | "cheer";
   mood?: Mood;
   drawingArm?: "left" | "right";
-  crown?: boolean;
 }) {
+  const color = hoodies[outfit.hoodie][1];
   const happy = pose === "cheer" && !sleep;
   const expression = sleep ? "sleepy" : (mood ?? (happy ? "excited" : "happy"));
   return (
@@ -282,14 +413,25 @@ export function Puppet({
           <g className="feet">
             <g className="left-step">
               <path d="M91 209L88 239" strokeWidth="6" />
-              <path
-                fill={ink}
-                d="M88 235C67 227 52 244 64 245Q75 246 91 244Z"
-              />
+              {outfit.trainers ? (
+                <Trainer />
+              ) : (
+                <path
+                  fill={ink}
+                  d="M88 235C67 227 52 244 64 245Q75 246 91 244Z"
+                />
+              )}
             </g>
             <g className="right-step">
               <path d="M128 207L134 238" strokeWidth="6" />
-              <path fill={ink} d="M132 235Q152 227 161 242Q163 246 131 243Z" />
+              {outfit.trainers ? (
+                <Trainer right />
+              ) : (
+                <path
+                  fill={ink}
+                  d="M132 235Q152 227 161 242Q163 246 131 243Z"
+                />
+              )}
             </g>
           </g>
           {drawingArm !== "left" && (
@@ -301,8 +443,9 @@ export function Puppet({
             </g>
           )}
           <Hoodie color={color} />
+          <Details outfit={outfit} />
         </g>
-        <Head glasses={glasses} mood={expression} crown={crown} />
+        <Head outfit={outfit} mood={expression} />
       </g>
     </svg>
   );

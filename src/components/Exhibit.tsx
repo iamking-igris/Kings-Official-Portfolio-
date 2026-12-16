@@ -168,13 +168,14 @@ function Richmirabel({ react }: Demo) {
   );
 }
 function Dameen({ react }: Demo) {
+  const { outfit } = useWorld();
   const [liked, setLiked] = useState(false);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   return (
     <div className="chat">
       <div className="line">
-        <Puppet color="#9c70ed" />
+        <Puppet outfit={outfit} />
         <div>
           <b>Little King</b>
           <p>Who found the secret room?</p>

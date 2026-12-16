@@ -10,7 +10,7 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import { colours, useWorld } from "./World";
+import { useWorld } from "./World";
 import { Puppet } from "./KingArtwork";
 import { floor, useRoomWalk } from "./useRoomWalk";
 import { Pixel } from "./Pixel";
@@ -58,7 +58,7 @@ export function useHouse() {
   );
   const ambient = useRef(true);
   const typing = beat === "keys" || beat === "deploy";
-  const stolen = beat === "theft" && outfit.crown;
+  const stolen = beat === "theft" && outfit.head === "crown";
   useEffect(() => {
     setScene({ beat: "home", line: speak(lagosGreeting()) });
   }, [speak]);
@@ -188,9 +188,7 @@ export function useHouse() {
         onClick={greet}
       >
         <Puppet
-          color={colours[outfit.hoodie]}
-          glasses={outfit.glasses}
-          crown={outfit.crown && !stolen}
+          outfit={stolen ? { ...outfit, head: "none" } : outfit}
           sleep={idle}
           mood={walking ? "focused" : mood}
           pose={
@@ -278,7 +276,7 @@ export function useHouse() {
                 <PawPrint />
                 {beat === "pet" ? "Pet him again" : "Pet the cat"}
               </button>
-              {outfit.crown && !stolen && (
+              {outfit.head === "crown" && !stolen && (
                 <button onClick={() => react("theft", "theft")}>
                   <Crown />
                   Crown Pixel

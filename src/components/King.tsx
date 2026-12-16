@@ -4,23 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { pageCue, type Cue, type Line } from "@/lib/dialogue";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
-import { colours, useWorld } from "./World";
+import { useWorld } from "./World";
 import { Puppet } from "./KingArtwork";
 
 export { Crown, Puppet } from "./KingArtwork";
 
 export function King({
-  color,
   guide = false,
   celebrate = false,
 }: {
-  color?: string;
   guide?: boolean;
   celebrate?: boolean;
 }) {
   const { idle, stamp, outfit, dress, speak, returning, stamps } = useWorld();
   const path = usePathname();
-  const [line, setLine] = useState<Line>(["happy", "Hey, I’m Little King!"]);
+  const [line, setLine] = useState<Line>([
+    "happy",
+    "Welcome! I’m Little King.",
+  ]);
   const [thought, setThought] = useState<Line | null>(null);
   const [duck, setDuck] = useState(false);
   const tally = useRef({ at: 0, hits: 0, total: 0 });
@@ -31,7 +32,17 @@ export function King({
     setThought(null);
     setLine(speak(cue));
   }
-  // One quiet thought on the home page. Never interrupt a menu or form.
+  const greetings = useRef(0);
+  function nextGreeting(): Cue {
+    const step = greetings.current++;
+    if (step === 0) return "welcome";
+    if (step === 1) return "introduce";
+    if (step === 2 && stamps.includes("xo")) return "rival";
+    if (step === 2 && returning) return "welcomeBack";
+    if (step > 2 && step % 5 === 0) return "thought";
+    return "hello";
+  }
+  // The first unprompted bubble should welcome visitors, too.
   useEffect(() => {
     if (!guide || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
@@ -46,9 +57,11 @@ export function King({
         document.querySelector("dialog[open]")
       )
         return;
-      setThought(speak("thought"));
-    }, 12500);
-    const end = window.setTimeout(() => setThought(null), 17500);
+      // A visible welcome counts as the first line, so tapping continues the introduction.
+      greetings.current = 1;
+      setThought(speak("welcome"));
+    }, 3200);
+    const end = window.setTimeout(() => setThought(null), 7900);
     return () => {
       clearTimeout(start);
       clearTimeout(end);
@@ -129,7 +142,8 @@ export function King({
     taps.at = now;
     if (++taps.total === 4) stamp("friendly");
     let cue: Cue = "hello";
-    if (taps.hits >= 6) {
+    if (path === "/" && greetings.current < 2) cue = nextGreeting();
+    else if (taps.hits >= 6) {
       cue = "duck";
       taps.hits = 0;
       setDuck(true);
@@ -140,8 +154,7 @@ export function King({
     else if (taps.hits > 1) cue = "again";
     else if (celebrate) cue = path === "/guestbook" ? "guest" : "contact";
     else if (!guide) cue = pageCue(path);
-    else if (guide && taps.total === 1 && stamps.includes("xo")) cue = "rival";
-    else if (guide && taps.total === 1 && returning) cue = "welcomeBack";
+    else cue = nextGreeting();
     respond(cue);
     if (guide) setOpen(true);
     else {
@@ -167,9 +180,7 @@ export function King({
         aria-label="Say hi to Little King"
       >
         <Puppet
-          color={outfit.hoodie === 0 && color ? color : colours[outfit.hoodie]}
-          glasses={outfit.glasses}
-          crown={outfit.crown}
+          outfit={outfit}
           sleep={idle}
           mood={mood}
           pose={
@@ -201,7 +212,7 @@ export function King({
             </b>
             <button
               aria-label="Say something else"
-              onClick={() => respond("hello")}
+              onClick={() => respond(nextGreeting())}
             >
               <RefreshCw size={16} />
             </button>

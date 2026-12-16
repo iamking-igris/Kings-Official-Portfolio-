@@ -24,7 +24,7 @@ export function SiteFooter() {
               <Send size={19} />
             </Link>
           </div>
-          <King color="#ff835d" />
+          <King />
         </div>
         <div className="footline">
           <Clock />
